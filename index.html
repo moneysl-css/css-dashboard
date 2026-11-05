@@ -1211,48 +1211,48 @@ tbody tr:hover td { background: #FEF0E6; }
 
 const DATA = {
   asOf: new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}),
-  currentMonth: "October",
+  currentMonth: "November",
   claimsStatus: [
     {status:'Open',         count:0,  value:0.00,       color:'#B62126'},
     {status:'Unassigned',   count:2,  value:0.00,       color:'#C94020'},
-    {status:'Assigned',     count:33, value:26925.00,   color:'#F26721'},
+    {status:'Assigned',     count:21, value:18425.00,   color:'#F26721'},
     {status:'Accepted',     count:1,  value:800.00,     color:'#D4A020'},
     {status:'Contacted',    count:1,  value:800.00,     color:'#BAAB1A'},
     {status:'Job Started',  count:0,  value:0.00,       color:'#5DADE2'},
     {status:'Estimate Hold',count:1,  value:1000.00,    color:'#939598'},
     {status:'Inspected',    count:0,  value:0.00,       color:'#638AC6'},
     {status:'Returned',     count:1,  value:0.00,       color:'#7B5EA7'},
-    {status:'Reviewed',     count:8,  value:3250.00,    color:'#4A90D9'},
-    {status:'Approved',     count:229,value:106300.00,   color:'#2E5496'},
+    {status:'Reviewed',     count:0,  value:0.00,    color:'#4A90D9'},
+    {status:'Approved',     count:179,value:82100.00,   color:'#2E5496'},
   ],
   clientRevenue: [
-    {client:'Mora Housing Management, Inc.',                     claims:456, rev:284950.00},
-    {client:'GrantWorks',                                        claims:155, rev:135200.00},
-    {client:'Ducky Recovery',                                    claims:147, rev:62500.00},
-    {client:'Timberline Construction Group, LLC',                claims:185, rev:52300.00},
-    {client:'RM Quality Construction, LLC',                      claims:75, rev:43250.00},
-    {client:'Byrdson Services, LLC',                             claims:14, rev:8550.00},
-    {client:'Royal Engineers & Consultants',                     claims:11, rev:6000.00},
-    {client:'DSW',                                               claims:16, rev:4000.00},
-    {client:'A Bartlett Roofing & Construction',                 claims:2, rev:975.00},
+    {client:'Mora Housing Management, Inc.',                      claims:462, rev:295300.00},
+    {client:'GrantWorks',                                         claims:155, rev:135200.00},
+    {client:'Ducky Recovery',                                     claims:152, rev:65125.00},
+    {client:'Timberline Construction Group, LLC',                 claims:195, rev:57400.00},
+    {client:'RM Quality Construction, LLC',                       claims:78, rev:44000.00},
+    {client:'Byrdson Services, LLC',                              claims:14, rev:8900.00},
+    {client:'Royal Engineers & Consultants',                      claims:11, rev:6000.00},
+    {client:'DSW',                                                claims:16, rev:4000.00},
+    {client:'A Bartlett Roofing & Construction',                  claims:2, rev:975.00},
   ],
   kpi: {
     totalPipeline:    14418390.17,
     weightedForecast: 7733493,
     openDeals:        9,
-    claimsMTD:        117,
-    forecastMTD:      196813,
-    wonTotal:         3060400,
-    wonDealsCount:    18,
-    revenueMTD:       60225.00,
-    revenueYTD:       822816.29,
+    claimsMTD:        11,
+    forecastMTD:      175681,
+    wonTotal:         2798400,
+    wonDealsCount:    17,
+    revenueMTD:       6375.00,
+    revenueYTD:       841991.29,
     iemTERevenue:     0,
     iemTERevenueYTD:  225091.29,
     teGrossYTD:       225091.29,
     teNetYTD:         32292.00,
-    wipCount:         8,
-    wipRevenue:       3250,
-    pctMTD:           31,
+    wipCount:         0,
+    wipRevenue:       0,
+    pctMTD:           4,
     // First month of the revised forecast model (June = index 5); realization measures from here
     realizationFromIdx: 5,
   },
@@ -1327,12 +1327,21 @@ const DATA = {
     // Re-run 2026-10-29: no CRM change to the model inputs — same 9 open deals, amounts, probabilities and close
     // dates; no new wins or losses. Earliest open close is 10/30 (OST), so the October floor pulls nothing forward.
     // Arrays carried unchanged; 50% haircut unchanged. Watch: OST (10/30), DHSEM and GA ARRP (10/31) all close this week.
-    forecast: [0,0,41955,49587,91577,189749.74,235377.2,277974.03,178562.06,196812.67,203491.09,190444.44],
-    core:     [0,0,41955,49587,91577,189749.74,235377.2,277974.03,178562.06,196812.67,203491.09,190444.44],
-    preHaircut:     [0,0,41955,49587,91577,189749.74,235377.2,277974.03,357124.13,393625.34,406982.18,380888.87],
-    preHaircutCore: [0,0,41955,49587,91577,189749.74,235377.2,277974.03,357124.13,393625.34,406982.18,380888.87],
+    // Re-run 2026-11-04 (November roll): floor month = November; October frozen at its published 393,625.34 pre-haircut.
+    // Three changes, reconciled to the cent: (1) AR - CDBG-DR Allocation (GrantWorks, $262K) is still Stage=Won but its Actual
+    // close moved 8/20/2026 -> 2/1/2027 (program re-scoped to down-payment assistance; inspections not expected before Feb 2027
+    // per Jo, 11/2), so it leaves the 2026 won layer: -21,833.33/mo Nov-Dec (Aug-Oct are frozen and keep it). (2) NM - DHSEM
+    // ($1.1M @ 30%) slipped 10/31/2026 -> 2/1/2027: -27,537.50/mo. (3) GA - DCA ARRP (Timberline, $300K @ 25%) slipped 10/31 ->
+    // 2/1/2027: -6,250/mo. OST (10/30, still open in Negotiation) is past due and floors to November (no change). Pre-haircut
+    // Nov 406,982.18 -> 351,361.35, Dec 380,888.87 -> 325,268.04. 50% haircut re-applied.
+    // T&E: the Pelican Assets T&E contract has ended (Shane, 11/4). Last RBI row is September; Oct-Dec T&E = 0. T&E stays in
+    // forecast.actual / te and in revenueYTD (gross $225,091.29 May-Sep); the three T&E KPI cards were removed.
+    forecast: [0,0,41955,49587,91577,189749.74,235377.2,277974.03,178562.06,196812.67,175680.68,162634.02],
+    core:     [0,0,41955,49587,91577,189749.74,235377.2,277974.03,178562.06,196812.67,175680.68,162634.02],
+    preHaircut:     [0,0,41955,49587,91577,189749.74,235377.2,277974.03,357124.13,393625.34,351361.35,325268.04],
+    preHaircutCore: [0,0,41955,49587,91577,189749.74,235377.2,277974.03,357124.13,393625.34,351361.35,325268.04],
     haircut: { pct: 50, fromIdx: 8, note: "Sep\u2013Dec cut 50% for stalled pipeline and below-plan claim volume" },
-    actual:   [58950,57150,49125,67200,113297.28,98428.64,113020.37,116285,89135,60225.0,0,0],
+    actual:   [58950,57150,49125,67200,113297.28,98428.64,113020.37,116285,89135,73025.0,6375.0,0],
     wip:      [0,0,0,0,0,0,0,0,0,0,0,0],
     // Gross T&E by month (RBI sheet) — lets the realization card split production from T&E
     te:       [0,0,0,0,22497.28,42853.64,53020.37,57960,48760,0,0,0],
@@ -1362,7 +1371,6 @@ const DATA = {
     {"name": "NM - Hermits Peak/Calf Canyon Fires — IEM", "strategy": "RFP Sub", "value": 258400, "date": "5/21/2026"},
     {"name": "FL - CDBG-DR Recon Services — Byrdson", "strategy": "General Contractor Sub", "value": 100000, "date": "7/2/2026"},
     {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road RFQ #26-8099 — DSW Homes", "strategy": "RFP Sub", "value": 524000, "date": "7/16/2026"},
-    {"name": "AR - CDBG-DR Allocation — GrantWorks", "strategy": "RFP Sub", "value": 262000, "date": "8/20/2026"},
     {"name": "GA - Construction Management Inspection Services — RM Quality Construction", "strategy": "General Contractor Sub", "value": 56000, "date": "9/22/2026"},
     {"name": "CA - Construction Management Inspections — Timberline Construction Group", "strategy": "General Contractor Sub", "value": 125000, "date": "9/22/2026"},
     {"name": "SC - Timberline South Carolina Construction Management — Timberline Construction Group", "strategy": "Sell To Winner", "value": 70000, "date": "10/1/2026"},
@@ -1380,11 +1388,11 @@ const DATA = {
     {"name": "FED - HUD ARC NSPIRE Backlog Inspection", "company": "Akytech Consulting", "strategy": "RFP Sub", "amount": 9570973.17, "weighted": 5742584, "stage": "Presentation", "prob": 60, "close": "1/29/2027", "owner": "Shane Lucas"},
     {"idiq": true, "name": "LA - OCD Program Management and Construction Management Services", "company": "Ducky Recovery", "strategy": "RFP Sub", "amount": 1395917.0, "weighted": 697959, "stage": "Presentation", "prob": 50, "close": "8/1/2027", "owner": "Shane Lucas"},
     {"idiq": true, "name": "PR - PRDOH Cost Estimating Services \u2014 CDBG-DR / CDBG-MIT", "company": "BR +", "strategy": "RFP Sub", "amount": 750000.0, "weighted": 375000, "stage": "Presentation", "prob": 50, "close": "11/30/2026", "owner": "Shane Lucas"},
-    {"name": "NM - RFP-26-795-0000-00020 CDBG-DR Damage Assessments", "company": "Department of Homeland Security and Emergency Management (DHSEM)", "strategy": "RFP Prime", "amount": 1101500.0, "weighted": 330450, "stage": "Presentation", "prob": 30, "close": "10/31/2026", "owner": "Shane Lucas"},
+    {"name": "NM - RFP-26-795-0000-00020 CDBG-DR Damage Assessments", "company": "Department of Homeland Security and Emergency Management (DHSEM)", "strategy": "RFP Prime", "amount": 1101500.0, "weighted": 330450, "stage": "Presentation", "prob": 30, "close": "2/1/2027", "owner": "Shane Lucas"},
     {"idiq": true, "name": "NC - Staff Augmentation CDBG-DR Expert Administrative Support", "company": "OST Global", "strategy": "RFP Sub", "amount": 250000.0, "weighted": 187500, "stage": "Negotiation", "prob": 75, "close": "10/30/2026", "owner": "Shane Lucas"},
     {"idiq": true, "name": "LA - OCD Program Management and Construction Management Services", "company": "Dynamic", "strategy": "RFP Sub", "amount": 400000.0, "weighted": 100000, "stage": "Presentation", "prob": 25, "close": "8/1/2027", "owner": "Shane Lucas"},
     {"idiq": true, "name": "LA - OCD Program Management and Construction Management Services", "company": "GrantWorks", "strategy": "RFP Sub", "amount": 400000.0, "weighted": 100000, "stage": "Presentation", "prob": 25, "close": "8/1/2027", "owner": "Shane Lucas"},
-    {"name": "GA - Dept of Community Affairs ARRP", "company": "Timberline Construction Group", "strategy": "RFP Sub", "amount": 300000.0, "weighted": 75000, "stage": "Presentation", "prob": 25, "close": "10/31/2026", "owner": "Shane Lucas"},
+    {"name": "GA - Dept of Community Affairs ARRP", "company": "Timberline Construction Group", "strategy": "RFP Sub", "amount": 300000.0, "weighted": 75000, "stage": "Presentation", "prob": 25, "close": "2/1/2027", "owner": "Shane Lucas"},
     {"name": "FL - RFP-DEM-26-27-009_46-0566308 Logistics Services for Emergency Sheltering and Housing Program", "company": "Timberline Construction Group", "strategy": "RFP Sub", "amount": 250000.0, "weighted": 125000, "stage": "Presentation", "prob": 50, "close": "2/1/2027", "owner": "Shane Lucas"}
   ],
 
@@ -1400,13 +1408,13 @@ const DATA = {
   //   + task 25 (over/90, capped; a flat 20 if NO next task exists)
   //   + 15 if the deal closes within 30 days and is not yet in Negotiation.
   // Bands: >=60 Stalled, 45-59 Watch, <45 Moving. Re-derive every refresh; never carry forward.
-  stalledAsOf: "10/29/2026",
+  stalledAsOf: "11/4/2026",
   crmHealth: {
-    totalActivities: 239,
-    lastAnyActivity: "10/29/2026",
-    lastDealLinkedActivity: "10/29/2026",
+    totalActivities: 248,
+    lastAnyActivity: "11/3/2026",
+    lastDealLinkedActivity: "11/3/2026",
     lastStageChange: "10/22/2026",
-    refreshesNoMovement: 1,
+    refreshesNoMovement: 2,
     // Company-level activity with no deal record behind it (re-checked 10/8 — no new non-deal activity since 10/1).
     unpipelined: "Allco Construction (contract started 9/3) and Resilience Community Navigator (MNDA, 10/1) " +
                  "have BD activity but no deal record \u2014 see the BD Activity tab for all pre-pipeline relationships.",
@@ -1441,16 +1449,21 @@ const DATA = {
   // Stalled). Akytech's HUD follow-up was completed 10/29 ("procurement pending, seems there will be a set-aside") and the
   // deals export still lists it as Next Task, so treated as no task (flat 20). OST Global: Paul expressed declining
   // interest in the partnership 10/29 (no EM pipeline) — logged at company level, so not counted toward the OST deal.
+  // 11/4: no stage changes (refreshesNoMovement 1->2). Status checks logged 11/3 on all three LA-OCD deals (LaPAC: no award
+  // info), Akytech (no HUD procurement notice), PRDOH and DHSEM (still under evaluation), FDEM Logistics (Addendum 3, due 11/17)
+  // -> dsa 1 on 8 of 9 deals. DHSEM and GA ARRP close 10/31 -> 2/1/2027. PRDOH 30 -> 46 (Watch) purely from gaining the dtc<=30
+  // bonus (closes 11/30). Akytech's HUD task now has a due date (12/7) -> over 0 instead of the flat 20 (39 -> 20). OST's 10/30
+  // expected close passed without a CRM update (dtc -5; Negotiation, so no bonus). Only GA ARRP (69) remains >= 60.
   stalled: [
-    {"name": "GA - Dept of Community Affairs ARRP", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 300000.0, "wtd": 75000, "prob": 25, "close": "10/31/2026", "dtc": 2, "dis": 321, "dsa": 98, "acts": 1, "task": "Meet with Jeff for updates", "taskDue": "10/2/2026", "over": 27, "idiq": false, "score": 82},
-    {"name": "LA - OCD Program Management and Construction Management Services", "company": "Dynamic", "strategy": "RFP Sub", "stage": "Presentation", "amount": 400000.0, "wtd": 100000, "prob": 25, "close": "8/1/2027", "dtc": 276, "dis": 232, "dsa": 91, "acts": 2, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 76},
-    {"name": "LA - OCD Program Management and Construction Management Services", "company": "GrantWorks", "strategy": "RFP Sub", "stage": "Presentation", "amount": 400000.0, "wtd": 100000, "prob": 25, "close": "8/1/2027", "dtc": 276, "dis": 223, "dsa": 79, "acts": 3, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 71},
-    {"name": "NM - RFP-26-795-0000-00020 CDBG-DR Damage Assessments", "company": "Department of Homeland Security and Emergency Management (DHSEM)", "strategy": "RFP Prime", "stage": "Presentation", "amount": 1101500.0, "wtd": 330450, "prob": 30, "close": "10/31/2026", "dtc": 2, "dis": 197, "dsa": 13, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 58},
-    {"name": "LA - OCD Program Management and Construction Management Services", "company": "Ducky Recovery", "strategy": "RFP Sub", "stage": "Presentation", "amount": 1395917.0, "wtd": 697959, "prob": 50, "close": "8/1/2027", "dtc": 276, "dis": 237, "dsa": 42, "acts": 8, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 58},
-    {"name": "FED - HUD ARC NSPIRE Backlog Inspection", "company": "Akytech Consulting", "strategy": "RFP Sub", "stage": "Presentation", "amount": 9570973.17, "wtd": 5742584, "prob": 60, "close": "1/29/2027", "dtc": 92, "dis": 206, "dsa": 0, "acts": 9, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 39},
-    {"name": "PR - PRDOH Cost Estimating Services — CDBG-DR / CDBG-MIT", "company": "BR +", "strategy": "RFP Sub", "stage": "Presentation", "amount": 750000.0, "wtd": 375000, "prob": 50, "close": "11/30/2026", "dtc": 32, "dis": 105, "dsa": 0, "acts": 5, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 30},
-    {"name": "NC - Staff Augmentation CDBG-DR Expert Administrative Support", "company": "OST Global", "strategy": "RFP Sub", "stage": "Negotiation", "amount": 250000.0, "wtd": 187500, "prob": 75, "close": "10/30/2026", "dtc": 1, "dis": 296, "dsa": 13, "acts": 34, "task": "Semi-monthly meeting with OST", "taskDue": "11/11/2026", "over": 0, "idiq": true, "score": 30},
-    {"name": "FL - RFP-DEM-26-27-009_46-0566308 Logistics Services for Emergency Sheltering and Housing Program", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 250000.0, "wtd": 125000, "prob": 50, "close": "2/1/2027", "dtc": 95, "dis": 12, "dsa": 13, "acts": 3, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 26}
+    {"name": "GA - Dept of Community Affairs ARRP", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 300000.0, "wtd": 75000, "prob": 25, "close": "2/1/2027", "dtc": 89, "dis": 328, "dsa": 104, "acts": 1, "task": "Meet with Jeff for updates", "taskDue": "10/2/2026", "over": 33, "idiq": false, "score": 69},
+    {"name": "PR - PRDOH Cost Estimating Services — CDBG-DR / CDBG-MIT", "company": "BR +", "strategy": "RFP Sub", "stage": "Presentation", "amount": 750000.0, "wtd": 375000, "prob": 50, "close": "11/30/2026", "dtc": 26, "dis": 111, "dsa": 1, "acts": 6, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 46},
+    {"name": "LA - OCD Program Management and Construction Management Services", "company": "Ducky Recovery", "strategy": "RFP Sub", "stage": "Presentation", "amount": 1395917.0, "wtd": 697959, "prob": 50, "close": "8/1/2027", "dtc": 270, "dis": 244, "dsa": 1, "acts": 9, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 43},
+    {"name": "LA - OCD Program Management and Construction Management Services", "company": "Dynamic", "strategy": "RFP Sub", "stage": "Presentation", "amount": 400000.0, "wtd": 100000, "prob": 25, "close": "8/1/2027", "dtc": 270, "dis": 238, "dsa": 1, "acts": 3, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 42},
+    {"name": "LA - OCD Program Management and Construction Management Services", "company": "GrantWorks", "strategy": "RFP Sub", "stage": "Presentation", "amount": 400000.0, "wtd": 100000, "prob": 25, "close": "8/1/2027", "dtc": 270, "dis": 230, "dsa": 1, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 42},
+    {"name": "NM - RFP-26-795-0000-00020 CDBG-DR Damage Assessments", "company": "Department of Homeland Security and Emergency Management (DHSEM)", "strategy": "RFP Prime", "stage": "Presentation", "amount": 1101500.0, "wtd": 330450, "prob": 30, "close": "2/1/2027", "dtc": 89, "dis": 204, "dsa": 1, "acts": 5, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 39},
+    {"name": "NC - Staff Augmentation CDBG-DR Expert Administrative Support", "company": "OST Global", "strategy": "RFP Sub", "stage": "Negotiation", "amount": 250000.0, "wtd": 187500, "prob": 75, "close": "10/30/2026", "dtc": -5, "dis": 303, "dsa": 19, "acts": 34, "task": "Semi-monthly meeting with OST", "taskDue": "11/11/2026", "over": 0, "idiq": true, "score": 32},
+    {"name": "FL - RFP-DEM-26-27-009_46-0566308 Logistics Services for Emergency Sheltering and Housing Program", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 250000.0, "wtd": 125000, "prob": 50, "close": "2/1/2027", "dtc": 89, "dis": 19, "dsa": 1, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 22},
+    {"name": "FED - HUD ARC NSPIRE Backlog Inspection", "company": "Akytech Consulting", "strategy": "RFP Sub", "stage": "Presentation", "amount": 9570973.17, "wtd": 5742584, "prob": 60, "close": "1/29/2027", "dtc": 86, "dis": 212, "dsa": 1, "acts": 10, "task": "Follow up with HUD on whether solicitation will be issued", "taskDue": "12/7/2026", "over": 0, "idiq": false, "score": 20}
   ],
 
   // ── PRE-PIPELINE BD ACTIVITY ─────────────────────────────────────────────
@@ -1460,7 +1473,7 @@ const DATA = {
   // status: convert | owed (a promised follow-up has no logged outcome) | nurture | outreach (single cold
   // touch) | nofit. type/status/next are hand-set from the notes — re-read new activities every refresh.
   // Dates, counts and "days since" derive client-side from acts[].
-  bdAsOf: "10/29/2026",
+  bdAsOf: "11/4/2026",
   bdActivity: [{"company": "AB & H", "type": "Prospect", "status": "outreach", "next": "Single outreach touch (1/26) — no follow-up logged", "contacts": [], "acts": [{"d": "1/26/2026", "c": "CalendarTask", "n": "Task done: \"Initial Outreach to Offer Construction Mgt Services\" with description \"Jason is speaking with Kenny, the company VP.\"."}]},
     {"company": "AEINC", "type": "Prospect", "status": "outreach", "next": "Single outreach touch (1/26) — capabilities email + discovery request", "contacts": [], "acts": [{"d": "1/26/2026", "c": "CalendarTask", "n": "Task done: \"Initial Outreach to Offer Construction Mgt Services\" with description \"Send email with capabilities statement and follow up with a phone call requesting a discovery session.\"."}]},
     {"company": "Allco Construction, Inc.", "type": "Prospect", "status": "convert", "next": "Create the deal record — a contract was started 9/3; get scope and value from Jason", "contacts": [], "acts": [{"d": "1/26/2026", "c": "CalendarTask", "n": "Task done: \"Initial Outreach to Offer Construction Mgt Services\"."}, {"d": "9/3/2026", "c": "Deal Status Update", "n": "Started a new contract with this company. Jason will send details."}]},
@@ -1493,12 +1506,16 @@ const DATA = {
     {"company": "Witt O’Brien’s — Emergency & Government Solutions", "type": "Prospect", "status": "owed", "next": "New 10/29: meeting with Derrick tentatively next week — confirm the date; Witt was shortlisted for Sarasota (sell-to-winner angle)", "contacts": ["Derrick Stensrud"], "acts": [{"d": "10/29/2026", "c": "Phone Call", "n": "Exchanged text messages with Derrick. Meeting tentatively planned for next week."}]}],
 
   production: [
-{"client": "Mora Housing Management, Inc.", "claims": 50, "revenue": 32600},
-{"client": "Ducky Recovery", "claims": 31, "revenue": 10925},
-{"client": "Timberline Construction Group, LLC", "claims": 28, "revenue": 10900},
-{"client": "RM Quality Construction, LLC", "claims": 6, "revenue": 5800},
-{"client": "Byrdson Services, LLC", "claims": 1, "revenue": 0}
+{"client": "Mora Housing Management, Inc.", "claims": 3, "revenue": 3150},
+{"client": "Ducky Recovery", "claims": 4, "revenue": 2175},
+{"client": "RM Quality Construction, LLC", "claims": 3, "revenue": 750},
+{"client": "Timberline Construction Group, LLC", "claims": 1, "revenue": 300}
   ],
+  // NOTE 11/4 (November roll): October finalized from ProdReport at $73,025 / 130 claims (+$12,800 / +13 vs 10/29; adds 10/29
+  // $8,225 and 10/30 $4,575 invoices — ties to AllClaimsList). No October RBI row and the T&E contract has ended, so Oct actual =
+  // production only. ProdReport already carries November: $6,375 / 11 claims (11/2 $1,200; 11/3 $1,200; 11/4 $3,975 — ties to
+  // AllClaimsList). Reviewed bucket cleared 8 -> 0. The $0 Byrdson "Field Appraisal" no-cost-match record is gone; IEM-All States
+  // "CM - SITE WALK only" (Unassigned) still has no cost match.
   // NOTE 10/29: ProdReport October = $60,225 / 117 claims and ties to AllClaimsList invoices to the cent (adds 10/23 $1,800;
   // 10/26 $3,575; 10/28 $5,500). Still no October RBI row, so iemTERevenue = 0. Byrdson shows 1 closed claim / $0 (kept, per the
   // GrantWorks precedent); IEM-All States 1/$0 omitted as usual. Two new $0 claim records have no cost-table match
@@ -1525,7 +1542,7 @@ const DATA = {
   // SOURCE (from 10/16, Shane's direction): ClaimList.csv — one row per claim record, counted by Claim_Created_Date.
   // Replaces AllClaimsList AssignmentReceivedDate, which also counted repeat service requests on existing claims
   // (e.g. Mora RECON scope adjustments on claims created months earlier): Oct-to-date 65 assignments -> 50 new claims.
-  assignmentCalendar: [0,2,0,0,0,9,3,13,5,0,0,6,1,7,4,0,0,0,7,0,1,0,10,0,0,4,1,8,7,0,0],
+  assignmentCalendar: [0,6,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   // Daily Revenue Pace: production revenue by invoice day (AllClaimsList InvoiceDate/InvoiceAmount,
   // reconciles to ProdReport MTD). te = current-month T&E total (spread across business days by the
   // builder). asOfDay = data current through this day of month. Refresh all three each update.
@@ -1534,7 +1551,7 @@ const DATA = {
   // NOTE 9/11: ProdReport has now cut its September row and it ties to AllClaimsList invoices to the
   // cent ($9,650). The 9/3 substitution is retired — ProdReport is once again the source of truth for
   // MTD production. No RM Quality month-boundary double-bill artifact this period.
-  revenuePace: { daily: [0,4450,0,0,9175,0,0,4075,0,0,0,0,0,0,23700,1725,0,0,0,0,5525,700,1800,0,0,3575,0,5500,0,0,0], te: 0, asOfDay: 28 },
+  revenuePace: { daily: [0,1200,1200,3975,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0], te: 0, asOfDay: 4 },
 };
 
 
@@ -1635,17 +1652,13 @@ const kpiDefs = [
   // ── Row 3: Revenue ──
   // (_mtdClaims / _mtdTE defined above drive the Revenue MTD split bar)
   {grp:'Revenue', lbl:'2026 Forecast',     val:fmt$(_fcTotal2026),          sub:'Full-year revenue target', cls:''},
-  {grp:'Revenue', lbl:'Revenue YTD 2026',  val:fmt$(DATA.kpi.revenueYTD),   sub:'Jan – '+DATA.currentMonth.slice(0,3)+' incl. T&E', cls:'won'},
+  {grp:'Revenue', lbl:'Revenue YTD 2026',  val:fmt$(DATA.kpi.revenueYTD),   sub:'Jan – '+DATA.currentMonth.slice(0,3)+' · incl. '+fmtK(DATA.kpi.teGrossYTD||0)+' T&E (May–Sep)', cls:'won'},
   {grp:'Revenue', lbl:'YTD vs Forecast', val:_pctYTD+'%',
     sub:'of '+fmt$(_fcYTD)+' YTD target',
     cls: _pctYTD>=80?'ops': _pctYTD>=50?'':'warn'},
-  {grp:'Revenue', lbl:'T&E Revenue',       val:fmt$(DATA.kpi.iemTERevenue), sub:'Current month T&E',       cls:'won'},
-  {grp:'Revenue', lbl:'T&E YTD',           val:fmt$(DATA.kpi.iemTERevenueYTD), sub:'',                     cls:'won'},
-  {grp:'Revenue', lbl:'T&E Margin YTD',    val:_teMarginPct+'%',            sub:fmt$(_teNet)+' net of '+fmt$(_teGross)+' billed',
-    cls: _teMarginPct>=25?'ops': _teMarginPct>=15?'':'warn',
-    split:{a:{lbl:'Net kept', val:_teNet, color:'#2E5496'}, b:{lbl:'Sub pay', val:Math.max(0,_teGross-_teNet), color:'#939598'}}},
-  {grp:'Revenue', lbl:'Revenue MTD',       val:fmt$(DATA.kpi.revenueMTD),   sub:DATA.currentMonth+' actual', cls:'ops',
-    split:{a:{lbl:'Claims', val:_mtdClaims, color:'#2E5496'}, b:{lbl:'T&E', val:_mtdTE, color:'#F26721'}}},
+  // T&E Revenue / T&E YTD / T&E Margin YTD cards removed 11/4 — the Pelican Assets T&E contract has ended.
+  // T&E (gross, May–Sep) remains inside Revenue YTD and the monthly actuals.
+  {grp:'Revenue', lbl:'Revenue MTD',       val:fmt$(DATA.kpi.revenueMTD),   sub:DATA.currentMonth+' actual', cls:'ops'},
   {grp:'Revenue', lbl:'MTD vs Forecast',   val:DATA.kpi.pctMTD+'%',
     sub:'of '+fmt$(DATA.kpi.forecastMTD)+' target',
     cls: DATA.kpi.pctMTD>=80?'ops': DATA.kpi.pctMTD>=50?'':'warn'},
@@ -2239,15 +2252,15 @@ dealsTbody.appendChild(dIdiqRow);
   const soonW  = soon30.reduce((s,d)=>s+d.wtd,0);
   document.getElementById('stallCallout').innerHTML =
     `<div style="background:#FDF4F4;border:1px solid #F0C4C5;border-left:4px solid var(--red);border-radius:6px;padding:12px 14px;font-size:11px;line-height:1.55;color:var(--charcoal)">
-       <strong style="color:var(--red)">Most of the pipeline is not moving, and the CRM cannot tell us why.</strong>
+       <strong style="color:var(--red)">${critN*2 >= rows.length ? 'Most of the pipeline is not moving, and the CRM cannot tell us why.' : 'Deals are being touched, but none are converting.'}</strong>
        ${critN} of ${rows.length} open deals score 60+ on stall risk, and ${q30.length} deals carrying
        ${fmt$(q30W)} of weighted forecast \u2014 ${Math.round(q30W/wgtTot*100)}% of the pipeline \u2014
        have had no activity logged in over 30 days. ${soon30.length} of them, worth ${fmt$(soonW)} weighted,
        ${soon30.length===1?'is':'are'} scheduled to close within 30 days. Meanwhile the last stage change of any kind was
        ${CH.lastStageChange||'\u2014'} and the whole year holds only ${CH.totalActivities||0} logged activities.
-       <strong>Either these deals are genuinely dormant &mdash; in which case the October and November
-       forecast is overstated &mdash; or they are being worked without being logged, in which case the
-       dashboard cannot see the business.</strong> Deciding which is the single highest-leverage BD action available.
+       ${critN*2 >= rows.length
+         ? '<strong>Either these deals are genuinely dormant &mdash; in which case the near-term forecast is overstated &mdash; or they are being worked without being logged, in which case the dashboard cannot see the business.</strong> Deciding which is the single highest-leverage BD action available.'
+         : '<strong>Recent activity is mostly status checks on bids awaiting a buyer decision &mdash; it resets the activity clock without moving a stage.</strong> Watch close-date slippage and stage changes, not activity counts.'}
      </div>`;
 
   /* ---- threshold slider ---- */
@@ -2571,7 +2584,7 @@ claimsOrdered.forEach(d=>{
 (function buildRevenuePace() {
   // To change reporting month: update YEAR/MONTH here (same pattern as buildAssignmentCalendar)
   // plus DATA.revenuePace {daily, te, asOfDay}.
-  const YEAR = 2026, MONTH = 10; // 1-based
+  const YEAR = 2026, MONTH = 11; // 1-based
   const MONTH_NAMES = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
   const rp = DATA.revenuePace;
   const target = DATA.forecast.forecast[MONTH - 1];
@@ -2627,9 +2640,6 @@ claimsOrdered.forEach(d=>{
         { label: 'Production (cumulative)', data: cumProd, stack: 'act',
           borderColor: '#2E5496', backgroundColor: 'rgba(46,84,150,0.18)',
           stepped: true, fill: 'origin', pointRadius: 0, borderWidth: 2 },
-        { label: 'T&E (cumulative)', data: cumTE, stack: 'act',
-          borderColor: '#638AC6', backgroundColor: 'rgba(99,138,198,0.25)',
-          stepped: true, fill: 'origin', pointRadius: 0, borderWidth: 2 },
         { label: 'Pace to Target', data: pace, stack: 'pace',
           borderColor: '#F26721', borderDash: [6, 4], fill: false,
           pointRadius: 0, borderWidth: 2, tension: 0 },
@@ -2653,9 +2663,7 @@ claimsOrdered.forEach(d=>{
 
   document.getElementById('revPaceNote').textContent =
     'Production revenue by invoice date (AllClaimsList), reconciled to the cent against the ProdReport ' +
-    DATA.currentMonth + ' row. T&E spread evenly across ' + totalBiz +
-    ' business days' + (rp.te > 0 ? '' : ' (' + DATA.currentMonth + ' T&E not yet invoiced by Pelican Assets \u2014 currently $0)') +
-    '. Pace line = monthly forecast target prorated by business days elapsed. Data through ' +
+    DATA.currentMonth + ' row (T&E contract ended after September). Pace line = monthly forecast target prorated by business days elapsed. Data through ' +
     MONTH_NAMES[MONTH - 1].charAt(0) + MONTH_NAMES[MONTH - 1].slice(1).toLowerCase() + ' ' + asOf + ', ' + YEAR + '.';
 })();
 
@@ -2664,7 +2672,7 @@ claimsOrdered.forEach(d=>{
   if (!wrap) return;
 
   // ── Single source of truth: set the reporting month here each period ──
-  const YEAR = 2026, MONTH = 10; // MONTH is 1-based (1=Jan … 12=Dec)
+  const YEAR = 2026, MONTH = 11; // MONTH is 1-based (1=Jan … 12=Dec)
 
   const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   // Update the card heading (e.g. "JUNE 2026") from YEAR/MONTH
