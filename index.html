@@ -377,6 +377,14 @@ tbody tr:hover td { background: #FEF0E6; }
               border-radius: 2px; margin-right: 4px; vertical-align: middle; }
 
 /* ── PRE-PIPELINE BD ACTIVITY ───────────────────────────── */
+.pr-bars { display:grid; grid-template-columns:150px 1fr 90px; gap:6px 10px; align-items:center; font-size:10.5px; margin:6px 0 4px; }
+.pr-bars .pr-lbl { font-weight:700; color:var(--charcoal); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pr-bars .pr-trk { background:#F1F1F1; border-radius:3px; height:14px; overflow:hidden; }
+.pr-bars .pr-fill { height:100%; background:#638AC6; border-radius:3px; }
+.pr-bars .pr-val { text-align:right; font-weight:800; font-variant-numeric:tabular-nums; }
+.pr-2col { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-bottom:12px; }
+@media (max-width:900px){ .pr-2col { grid-template-columns:1fr; } }
+.pr-gap { color:var(--red); font-weight:800; }
 .bd-months { display:grid; grid-template-columns:repeat(12,1fr); gap:6px; align-items:end; height:110px;
              padding:0 2px; margin:6px 0 4px; }
 .bd-mcol { display:flex; flex-direction:column; justify-content:flex-end; height:100%; position:relative; }
@@ -700,6 +708,7 @@ tbody tr:hover td { background: #FEF0E6; }
     <a href="#idiq">IDIQ Exposure</a>
     <a href="#stalled">Stalled Deals</a>
     <a href="#bd">BD Activity</a>
+    <a href="#prospecting">Prospecting</a>
     <a href="#forecast">Forecast vs Actual</a>
     <a href="#ops">     Operations</a>
     <a href="#claims">  Claims Status</a>
@@ -1032,6 +1041,54 @@ tbody tr:hover td { background: #FEF0E6; }
     </div>
   </div>
 
+  <!-- ── PROSPECTING PIPELINE ─────────────────────── -->
+  <div class="spacer" id="prospecting"></div>
+  <div class="section-hdr">
+    <div class="dot-accent"><span></span><span></span><span></span><span></span></div>
+    PROSPECTING PIPELINE &mdash; NAMED OPPORTUNITIES NOT YET QUALIFIED
+    <span style="color:var(--orange);font-size:10px;" id="prHdrNote"></span>
+  </div>
+  <div class="idiq-card">
+    <div class="idiq-tiles" id="prTiles"></div>
+    <div class="pr-2col">
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--lgray);text-transform:uppercase;letter-spacing:0.5px">Prospect value by state</div>
+        <div class="pr-bars" id="prRegion"></div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:700;color:var(--lgray);text-transform:uppercase;letter-spacing:0.5px">Prospect value by service focus</div>
+        <div class="pr-bars" id="prFocus"></div>
+      </div>
+    </div>
+    <div class="table-card" style="border-radius:6px">
+      <div class="table-scroll" style="max-height:560px">
+        <table>
+          <thead><tr>
+            <th style="width:300px">Opportunity</th>
+            <th>Source Partner</th>
+            <th>State</th>
+            <th>Service Focus</th>
+            <th class="text-right">Est. Value</th>
+            <th class="text-right">Share</th>
+            <th class="text-right">Days</th>
+            <th>Qualification Gaps</th>
+          </tr></thead>
+          <tbody id="prTbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="prCallout" style="margin-top:14px"></div>
+    <div style="margin-top:12px;font-size:10px;color:var(--lgray);line-height:1.5">
+      <strong>What is on this list.</strong> Every open CRM deal in the <strong>Prospecting</strong> stage. These are named
+      opportunities that are sized but not yet qualified, so they are <strong>excluded from the Sales Pipeline, the
+      weighted forecast, the revenue forecast and stall scoring</strong>; the headline pipeline stays comparable with prior
+      reports. A prospect graduates to the Sales Pipeline when it is moved to Qualified in the CRM, which should mean
+      it has an expected close date, a defined Choice role (Strategy Type) and a scheduled next step &mdash; the
+      <em>Qualification Gaps</em> column shows which of those are missing. State and service focus are read from
+      the deal name and reviewed every refresh.
+    </div>
+  </div>
+
   <!-- ── OPERATIONS TABLE ───────────────────────── -->
   <div class="spacer" id="ops"></div>
   <div class="tables-row">
@@ -1237,12 +1294,12 @@ const DATA = {
     {client:"A Bartlett Roofing & Construction", claims:2, rev:975.00},
   ],
   kpi: {
-    totalPipeline:    16018390.17,
-    weightedForecast: 8533493,
-    openDeals:        10,
+    totalPipeline:    16270915.17,
+    weightedForecast: 8722887,
+    openDeals:        11,
     claimsMTD:        68,
     forecastMTD:      185681,
-    wonTotal:         3290925,
+    wonTotal:         3038400,
     wonDealsCount:    18,
     revenueMTD:       29050.00,
     revenueYTD:       864666.29,
@@ -1343,6 +1400,11 @@ const DATA = {
     // reproduces the published Nov/Dec pre-haircut arrays exactly. New TN - ECD HRRP Administration RFP ($1.6M @ 25%, Qualified)
     // closes 1/6/2027, so it is outside layer 3. No other close-date changes. Pre-haircut Nov 351,361.35 -> 371,361.35,
     // Dec 325,268.04 -> 345,268.04. 50% haircut re-applied.
+    // 11/19 (second export, 12:54): Shane split the Spokane add-on out of the Won deal per the recommendation. WA - Spokane County
+    // (Won 7/16) is back to $524,000; the $252,525 PM support add-on is a new deal, Negotiation @ 75% ($189,394 weighted), NO expected
+    // close date, delivering Jan-Dec 2027 -> excluded from layer 3 (no 2026 close). Won YTD back to $3,038,400. Still no model change.
+    // Stage=Prospecting deals (13 new ROAR prospects + NC - Renew NC GC support/Shepherd, back in the export) are excluded from the
+    // pipeline and from layer 3 entirely (Shane, 11/19) — see DATA.prospects.
     // Re-run 2026-11-19: NO model change. TN - ECD HRRP Administration RFP moved Qualified->Presentation and 25%->50% on 11/19
     // (weighted $400K->$800K) but closes 1/6/2027, so it stays outside layer 3. WA - Spokane County (DSW Homes, Won 7/16) amount
     // was raised in the CRM $524,000 -> $776,525 on 11/19, but the +$252,525 is a PROPOSED $185/hr T&M program-management add-on
@@ -1368,9 +1430,10 @@ const DATA = {
   // that converts to task orders; the slider on the IDIQ Exposure card flexes it.
   idiq: { captureRate: 25 },
   pipeline: {
-    labels:  ["Prospecting","Qualified","Negotiation","Presentation"],
-    total:   [0,0,250000,15768390.17],
-    weighted:[0,0,187500,8345993],
+    // Prospecting is NOT a sales-pipeline stage (Shane, 11/19) — Stage=Prospecting deals live in DATA.prospects / #prospecting.
+    labels:  ["Qualified","Negotiation","Presentation"],
+    total:   [0,502525,15768390.17],
+    weighted:[0,376894,8345993],
   },
   wonDeals: [
     {"name": "BCA and Engineering Technical Assistance — Ernst & Young", "strategy": "Sell To Winner", "value": 200000, "date": "1/26/2026"},
@@ -1384,7 +1447,7 @@ const DATA = {
     {"name": "NC - CDBG-DR Construction Management Inspections — Timberline Construction Group", "strategy": "General Contractor Sub", "value": 125000, "date": "5/15/2026"},
     {"name": "NM - Hermits Peak/Calf Canyon Fires — IEM", "strategy": "RFP Sub", "value": 258400, "date": "5/21/2026"},
     {"name": "FL - CDBG-DR Recon Services — Byrdson", "strategy": "General Contractor Sub", "value": 100000, "date": "7/2/2026"},
-    {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road RFQ #26-8099 — DSW Homes", "strategy": "RFP Sub", "value": 776525, "date": "7/16/2026"},
+    {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road RFQ #26-8099 — DSW Homes", "strategy": "RFP Sub", "value": 524000, "date": "7/16/2026"},
     {"name": "GA - Construction Management Inspection Services — RM Quality Construction", "strategy": "General Contractor Sub", "value": 56000, "date": "9/22/2026"},
     {"name": "CA - Construction Management Inspections — Timberline Construction Group", "strategy": "General Contractor Sub", "value": 125000, "date": "9/22/2026"},
     {"name": "SC - Timberline South Carolina Construction Management — Timberline Construction Group", "strategy": "Sell To Winner", "value": 70000, "date": "10/1/2026"},
@@ -1400,6 +1463,7 @@ const DATA = {
     {"name": "FL - City of Sarasota Emergency Management Consulting Services", "company": "KPMG", "strategy": "RFP Sub", "amount": 2500000.0, "date": "10/22/2026", "reason": "Competitor", "notes": "Shortlisted companies announced on 10/16/26. KPMG was not on the list. IEM, Tidal Basin, Lemoine, Tetra Tech, Witt O'Brien's LLC, Integrated Solutions Consulting."}
   ],
   openDeals: [
+    {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road Program Management Support", "company": "DSW Homes", "strategy": "RFP Sub", "amount": 252525.0, "weighted": 189394, "stage": "Negotiation", "prob": 75, "close": null, "owner": "Shane Lucas"},
     {"name": "FED - HUD ARC NSPIRE Backlog Inspection", "company": "Akytech Consulting", "strategy": "RFP Sub", "amount": 9570973.17, "weighted": 5742584, "stage": "Presentation", "prob": 60, "close": "1/29/2027", "owner": "Shane Lucas"},
     {"idiq": true, "name": "LA - OCD Program Management and Construction Management Services", "company": "Ducky Recovery", "strategy": "RFP Sub", "amount": 1395917.0, "weighted": 697959, "stage": "Presentation", "prob": 50, "close": "8/1/2027", "owner": "Shane Lucas"},
     {"idiq": true, "name": "PR - PRDOH Cost Estimating Services \u2014 CDBG-DR / CDBG-MIT", "company": "BR +", "strategy": "RFP Sub", "amount": 750000.0, "weighted": 375000, "stage": "Presentation", "prob": 50, "close": "11/30/2026", "owner": "Shane Lucas"},
@@ -1432,8 +1496,8 @@ const DATA = {
     lastStageChange: "11/19/2026",
     refreshesNoMovement: 0,
     // Company-level activity with no deal record behind it (re-checked 10/8 — no new non-deal activity since 10/1).
-    unpipelined: "Allco Construction (contract started 9/3) and Resilience Community Navigator (MNDA, 10/1) " +
-                 "have BD activity but no deal record \u2014 see the BD Activity tab for all pre-pipeline relationships.",
+    unpipelined: "Allco Construction (contract started 9/3) still has BD activity but no deal record. The ROAR / Resilience relationship " +
+                 "is now tracked as 13 prospecting deals \u2014 see the Prospecting Pipeline and BD Activity tabs.",
   },
   // 10/8: Hillsboro (Ducky) Negotiation->Won 10/5 (assignments started under the standing MSA); Pasco County
   // Presentation->Lost 10/7; CO - DOLA RFQ Qualified->Presentation 10/7 (new to the export). New $0 Legacy Construction
@@ -1480,6 +1544,9 @@ const DATA = {
   // since 11/3, so dsa aged 9->16 across the board: PRDOH 50->53 (closes 11/30, no task), LA-OCD trio 46-47->49-50, DHSEM 43->46
   // (Watch). OST's 10/30 close is now 20 days past and the 11/11 meeting task is 8 days overdue with no logged outcome (36->40).
   // GA ARRP 71->73, still the only deal >= 60 (no activity since 7/23; "Meet with Jeff" task 48 days overdue).
+  // 11/19 (12:54 export): new WA - Spokane PM Support (DSW, Negotiation, $252,525) has no expected close (dtc null, no <=30 bonus)
+  // and was created after the activity export was cut — dsa set to 0 (the 11/19 Moneka call is logged on the parent Won deal).
+  // Score 20 (Moving); action list asks for a close date. Prospecting-stage deals are not scored here.
   stalled: [
     {"name": "GA - Dept of Community Affairs ARRP", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 300000.0, "wtd": 75000, "prob": 25, "close": "2/1/2027", "dtc": 74, "dis": 342, "dsa": 119, "acts": 1, "task": "Meet with Jeff for updates", "taskDue": "10/2/2026", "over": 48, "idiq": false, "score": 73},
     {"name": "PR - PRDOH Cost Estimating Services — CDBG-DR / CDBG-MIT", "company": "BR +", "strategy": "RFP Sub", "stage": "Presentation", "amount": 750000.0, "wtd": 375000, "prob": 50, "close": "11/30/2026", "dtc": 11, "dis": 126, "dsa": 16, "acts": 6, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 53},
@@ -1487,10 +1554,36 @@ const DATA = {
     {"name": "LA - OCD Program Management and Construction Management Services", "company": "Ducky Recovery", "strategy": "RFP Sub", "stage": "Presentation", "amount": 1395917.0, "wtd": 697958, "prob": 50, "close": "8/1/2027", "dtc": 255, "dis": 258, "dsa": 16, "acts": 9, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 50},
     {"name": "LA - OCD Program Management and Construction Management Services", "company": "GrantWorks", "strategy": "RFP Sub", "stage": "Presentation", "amount": 400000.0, "wtd": 100000, "prob": 25, "close": "8/1/2027", "dtc": 255, "dis": 245, "dsa": 16, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 49},
     {"name": "NM - RFP-26-795-0000-00020 CDBG-DR Damage Assessments", "company": "Department of Homeland Security and Emergency Management (DHSEM)", "strategy": "RFP Prime", "stage": "Presentation", "amount": 1101500.0, "wtd": 330450, "prob": 30, "close": "2/1/2027", "dtc": 74, "dis": 218, "dsa": 16, "acts": 5, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 46},
-    {"name": "NC - Staff Augmentation CDBG-DR Expert Administrative Support", "company": "OST Global", "strategy": "RFP Sub", "stage": "Negotiation", "amount": 250000.0, "wtd": 187500, "prob": 75, "close": "10/30/2026", "dtc": -20, "dis": 317, "dsa": 34, "acts": 34, "task": "Semi-monthly meeting with OST", "taskDue": "11/11/2026", "over": 8, "idiq": true, "score": 40},
-    {"name": "FL - RFP-DEM-26-27-009_46-0566308 Logistics Services for Emergency Sheltering and Housing Program", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 250000.0, "wtd": 125000, "prob": 50, "close": "2/1/2027", "dtc": 74, "dis": 33, "dsa": 16, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 29},
+    {"name": "NC - Staff Augmentation CDBG-DR Expert Administrative Support", "company": "OST Global", "strategy": "RFP Sub", "stage": "Negotiation", "amount": 250000.0, "wtd": 187500, "prob": 75, "close": "10/30/2026", "dtc": -20, "dis": 318, "dsa": 34, "acts": 34, "task": "Semi-monthly meeting with OST", "taskDue": "11/11/2026", "over": 8, "idiq": true, "score": 40},
+    {"name": "FL - RFP-DEM-26-27-009_46-0566308 Logistics Services for Emergency Sheltering and Housing Program", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 250000.0, "wtd": 125000, "prob": 50, "close": "2/1/2027", "dtc": 74, "dis": 34, "dsa": 16, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 29},
     {"name": "FED - HUD ARC NSPIRE Backlog Inspection", "company": "Akytech Consulting", "strategy": "RFP Sub", "stage": "Presentation", "amount": 9570973.17, "wtd": 5742584, "prob": 60, "close": "1/29/2027", "dtc": 71, "dis": 227, "dsa": 16, "acts": 10, "task": "Follow up with HUD on whether solicitation will be issued", "taskDue": "12/7/2026", "over": 0, "idiq": false, "score": 27},
+    {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road Program Management Support", "company": "DSW Homes", "strategy": "RFP Sub", "stage": "Negotiation", "amount": 252525.0, "wtd": 189394, "prob": 75, "close": null, "dtc": null, "dis": 0, "dsa": 0, "acts": 0, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 20},
     {"name": "TN - RFP # 33004-17326 CDBG-DR HRRP Administration Services", "company": "State of Tennessee Department of Economic and Community Development", "strategy": "RFP Sub", "stage": "Presentation", "amount": 1600000.0, "wtd": 800000, "prob": 50, "close": "1/6/2027", "dtc": 48, "dis": 0, "dsa": 0, "acts": 4, "task": "RFP Due Date", "taskDue": "12/3/2026", "over": 0, "idiq": false, "score": 0}
+  ],
+
+  // ── PROSPECTING PIPELINE (added 11/19, Shane's direction) ──────────────────────
+  // Every open deal with Stage == 'Prospecting' in the CRM deals export. These are named opportunities that have not been
+  // qualified (no solicitation/close date/Choice role yet), so they are EXCLUDED from openDeals, the sales-pipeline headline,
+  // the forecast and stall scoring. region/focus are hand-set from the deal name — re-check new prospects every refresh.
+  // 11/19: 13 ROAR (Richard Seline) FORTIFIED/resilient-roof opportunities entered 11/19, all 5%, no close date, no next task,
+  // no Strategy Type; plus NC - Renew NC GC support (Shepherd Response), which had been missing from the export since 10/1 and is
+  // back as Prospecting (its 7/1 "Schedule call with Kyle" task is still open). Tiles, bars and table derive client-side.
+  prospectAsOf: "11/19/2026",
+  prospects: [
+    {"name": "Texas Roof Fortification Program - Delivery Services", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 3156000.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "City of Houston CDBG-DR 2024 Housing - Resilient Roof", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 473400.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "GLO 2024 Disasters HAP - FORTIFIED Spec & Inspection Sub", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Inspection / evaluator", "amount": 473400.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Louisiana Fortify Homes - Gap Capital & Evaluator Capacity", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "LA", "focus": "Inspection / evaluator", "amount": 236700.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Harris County CDBG-DR 2024 Housing - Resilient Roof", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 236700.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "North Carolina Wind Program - Bridge Capital", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "NC", "focus": "Capital / financing", "amount": 157800.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "TWIA / Coastal Carriers - Verification Data", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Data / verification", "amount": 125000.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Strengthen Alabama Homes - Evaluator/QA Capacity", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "AL", "focus": "Inspection / evaluator", "amount": 94680.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Arkansas Fortified Program Launch", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "AR", "focus": "Program delivery", "amount": 78900.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Mississippi Fortified Program Expansion", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "MS", "focus": "Program delivery", "amount": 78900.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "FHLB Dallas FORTIFIED Fund - Intermediary & Evaluator", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "Multi-state", "focus": "Inspection / evaluator", "amount": 63120.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "TDEM HMGP - Residential Wind Retrofit Subapplications", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Grant development", "amount": 63120.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "San Patricio County FORTIFIED Roof Pilot", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 31560.0, "prob": 5, "dis": 0, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "NC - Renew NC GC support", "company": "Shepherd Response", "partner": "Shepherd Response", "region": "NC", "focus": "Inspection / evaluator", "amount": 150000.0, "prob": 5, "dis": 49, "close": "1/31/2027", "task": "Schedule call with Kyle.  He requested a meeting", "taskDue": "7/1/2026", "strategy": "Sell To Winner", "acts": 2}
   ],
 
   // ── PRE-PIPELINE BD ACTIVITY ─────────────────────────────────────────────
@@ -1524,7 +1617,7 @@ const DATA = {
     {"company": "Lemoine", "type": "Prospect", "status": "nofit", "next": "Posturing for a sale (Jan); no new deals to add us to", "contacts": ["Zack Martin"], "acts": [{"d": "1/12/2026", "c": "CalendarEvent", "n": "Event: \"Jason Edwards Scheduling Meeting to Offer Services\"."}, {"d": "1/12/2026", "c": "Deal Status Update", "n": "Company seems to be posturing for a company sale. They do not have new deals to add us to at this time."}, {"d": "3/10/2026", "c": "Email", "n": "Zach, I hope your ​Lemoine is going well and that the transition has been smooth for you. As promised, I’ve attached a one-page summary outlining our core capabilities and services. This overview can help your team quickly understand our offerings, and I’d appreciate it if you could share it with th…"}, {"d": "3/12/2026", "c": "CalendarTask", "n": "Task done: \"Send follow up email to Zach Martin\"."}]},
     {"company": "OST Global", "type": "Existing account", "status": "owed", "next": "At risk 10/29: Paul signaled declining interest (no EM pipeline) — send our opportunity pipeline and current EM RFP search as promised", "contacts": ["Paul Huang"], "acts": [{"d": "10/29/2026", "c": "Phone Call", "n": "Spoke to Paul this morning. Paul expressed a declining interest in our partnership, only because they do not see a pipeline around EM projects and are not sure how they add value. I will send our current opportunity pipeline and search results for current RFPs in the EM space."}, {"d": "3/16/2026", "c": "Phone Call", "n": "Conversation Notes – Discussion with PaulLeadership changes & org structurePat Alcorn is the new CTO; wants a more technical bench.Robert was let go due to flat revenue and C‑suite budget decisions.CDBG‑DR line of businessPaul still sees CDBG‑DR as a viable line of business.Acknowledges the need for…"}, {"d": "9/17/2026", "c": "Appointment", "n": "Meeting scheduled for Friday, September 18th to discuss business development approach and go forward strategy, beyond CDBG-DR."}]},
     {"company": "Paragon Claims Group", "type": "Teaming partner", "status": "owed", "next": "TA/NDA for Pasco sent 7/30 — confirm it was executed", "contacts": ["Jennifer Flick"], "acts": [{"d": "7/30/2026", "c": "CalendarEvent", "n": "Event: \"Introductory Meeting\"."}, {"d": "7/30/2026", "c": "Phone Call", "n": "Met with Jennifer to discuss Pasco County teaming opportunity. She is on board with it. I sent TA/NDA along with scope of work details and data call."}]},
-    {"company": "Resilience Community Navigator", "type": "Prospect", "status": "convert", "next": "Richard Seline / ROAR now teaming with Choice on the TN ECD HRRP joint response (due 12/3) — still no deal record for RCN’s own scope; open it", "contacts": ["Richard Seline"], "acts": [{"d": "11/10/2026", "c": "CalendarTask", "n": "Task done: \"Execute MNDA\" (completed 10/29/26)."}, {"d": "10/29/2026", "c": "Deal Status Update", "n": "Executed MNDA with ROAR/RCN. Meeting held 10/28 with Richard and Andy to discuss Choice's integration with RCN. Received positive feedback and confirmation of the scope of work Choice can deliver for RCN. Email from Richard later in the day expressed addition of Choice into the \"inner circle\" of the RCN team."}, {"d": "10/16/2026", "c": "Deal Status Update", "n": "Had a working session over dinner with the ROAR team while attending the Resilient Cities Expo in Houston."}, {"d": "10/16/2026", "c": "CalendarEvent", "n": "Event: \"Working Session\" completed"}, {"d": "10/16/2026", "c": "CalendarTask", "n": "Task done: \"Execute MNDA\""}, {"d": "10/1/2026", "c": "Deal Status Update", "n": "Review and provide feedback on MNDA so that we can proceed with strategy discussions and scheduling joint meetings with decision makers."}]},
+    {"company": "Resilience Community Navigator", "type": "Prospect", "status": "nurture", "next": "Converted 11/19: 13 ROAR prospecting deals now in the Prospecting Pipeline, plus the TN ECD HRRP joint response (due 12/3)", "contacts": ["Richard Seline"], "acts": [{"d": "11/10/2026", "c": "CalendarTask", "n": "Task done: \"Execute MNDA\" (completed 10/29/26)."}, {"d": "10/29/2026", "c": "Deal Status Update", "n": "Executed MNDA with ROAR/RCN. Meeting held 10/28 with Richard and Andy to discuss Choice's integration with RCN. Received positive feedback and confirmation of the scope of work Choice can deliver for RCN. Email from Richard later in the day expressed addition of Choice into the \"inner circle\" of the RCN team."}, {"d": "10/16/2026", "c": "Deal Status Update", "n": "Had a working session over dinner with the ROAR team while attending the Resilient Cities Expo in Houston."}, {"d": "10/16/2026", "c": "CalendarEvent", "n": "Event: \"Working Session\" completed"}, {"d": "10/16/2026", "c": "CalendarTask", "n": "Task done: \"Execute MNDA\""}, {"d": "10/1/2026", "c": "Deal Status Update", "n": "Review and provide feedback on MNDA so that we can proceed with strategy discussions and scheduling joint meetings with decision makers."}]},
     {"company": "Sullivan Land Services (SLSCO)", "type": "Prospect", "status": "nurture", "next": "Good 11/19 call with Matt and Brad Hubbard — log the opportunity types they named and pick one to pursue together (not bidding TN)", "contacts": [], "acts": [{"d": "11/19/2026", "c": "Appointment", "n": "Had a good conversation with Matt and Brad Hubbard. They are very interested in finding work opportunities with Choice and provided specific information on the types of opportunities they think we can work together. They are not responding to the state of TN RFP."}, {"d": "6/30/2026", "c": "CalendarTask", "n": "Task done: \"Schedule Discovery Meeting\"."}]},
     {"company": "Sweet Group LLC.", "type": "Prospect", "status": "nurture", "next": "Capabilities forwarded to Steve Aloiso (exec) 3/16 — request a call", "contacts": ["Danielle Grillo-Pemberton"], "acts": [{"d": "3/9/2026", "c": "Email", "n": "Danielle, As promised, I’ve attached a one-page summary outlining our core capabilities and services. I’d appreciate it if you could share this with your team. ​​Thank you for helping me connect with the right people."}, {"d": "3/16/2026", "c": "CalendarTask", "n": "Task done: \"Initial Outreach to Offer Construction Mgt Services\"."}, {"d": "3/16/2026", "c": "Email", "n": "Received confirmation from Danielle that she has forwarded our capabilities to Steve Aloiso, an Executive at Sweet."}]},
     {"company": "Thompson", "type": "Prospect", "status": "outreach", "next": "Single outreach touch (3/12) — no follow-up logged", "contacts": [], "acts": [{"d": "3/12/2026", "c": "CalendarTask", "n": "Task done: \"Initial Outreach to Offer Construction Mgt Services\"."}]},
@@ -2141,7 +2234,7 @@ dealsTbody.appendChild(dIdiqRow);
     const crit   = rows.filter(d=>band(d)==='crit');
     const quiet  = rows.filter(d=>dsa(d) > TH);
     const quietW = quiet.reduce((s,d)=>s+d.wtd,0);
-    const soon30All = rows.filter(d=>d.dtc <= 30);
+    const soon30All = rows.filter(d=>d.dtc!=null && d.dtc <= 30);
     const soon   = soon30All.filter(d=>dsa(d) > TH);
     const soonW  = soon.reduce((s,d)=>s+d.wtd,0);
     const noTask = rows.filter(d=>(d.over === null || d.over === undefined) && !d.task);
@@ -2211,7 +2304,7 @@ dealsTbody.appendChild(dIdiqRow);
        <td class="text-right"><span class="stall-num ${d.dis>=180?'hot':d.dis>=90?'warm':''}">${d.dis}</span></td>
        <td class="text-right">${silent}</td>
        <td style="font-size:10px">${task}</td>
-       <td>${d.close}<div class="stall-sub">${d.dtc<=30?'<span class="stall-num warm">in '+d.dtc+' days</span>':'in '+d.dtc+' days'}</div></td>
+       <td>${d.close||'—'}<div class="stall-sub">${d.dtc==null?'<span class="stall-num warm">no close date</span>':d.dtc<=30?'<span class="stall-num warm">in '+d.dtc+' days</span>':'in '+d.dtc+' days'}</div></td>
        <td class="text-right"><div class="stall-score">
             <span class="stall-band sb-${b==='crit'?'crit':b==='watch'?'watch':'ok'}">${bandLbl[b]}</span>
             <strong style="font-variant-numeric:tabular-nums">${d.score}</strong>
@@ -2235,6 +2328,10 @@ dealsTbody.appendChild(dIdiqRow);
         ? 'no activity has ever been logged on it'
         : d.dsa + ' days since the last logged touch';
   const why = d => {
+    if (!d.close)
+      return {do_:'Set an expected close date',
+              note:'The deal has no expected close date, so it cannot be placed in the forecast or tested for slippage; ' +
+                   silence(d) + ' and ' + d.dis + ' days in ' + d.stage + '.'};
     if (d.dtc <= 30)
       return {do_:'Confirm the ' + d.close + ' close date or move it',
               note:'Closes in ' + d.dtc + ' days, ' + silence(d) +
@@ -2286,7 +2383,7 @@ dealsTbody.appendChild(dIdiqRow);
   const q30    = rows.filter(d=>dsa(d) > 30);
   const q30W   = q30.reduce((s,d)=>s+d.wtd,0);
   // 10/16 fix: "N of them" must count only the 30d-silent deals closing within 30 days (matches the tile)
-  const soon30 = q30.filter(d=>d.dtc <= 30);
+  const soon30 = q30.filter(d=>d.dtc!=null && d.dtc <= 30);
   const soonW  = soon30.reduce((s,d)=>s+d.wtd,0);
   document.getElementById('stallCallout').innerHTML =
     `<div style="background:#FDF4F4;border:1px solid #F0C4C5;border-left:4px solid var(--red);border-radius:6px;padding:12px 14px;font-size:11px;line-height:1.55;color:var(--charcoal)">
@@ -2406,13 +2503,62 @@ dealsTbody.appendChild(dIdiqRow);
   document.getElementById('bdCallout').innerHTML =
     `<div style="background:#FEF6F1;border:1px solid #F6D3B8;border-left:4px solid var(--orange);border-radius:6px;padding:12px 14px;font-size:11px;line-height:1.55;color:var(--charcoal)">
        <strong style="color:#B04A0E">New-relationship work is where the next pipeline comes from &mdash; and it has thinned out.</strong>
-       ${prosp.length} companies have logged BD activity with no deal behind them. ${conv.length} are ready to become deals now
+       ${prosp.length} companies have logged BD activity with no deal behind them. ${conv.length} ${conv.length===1?'is':'are'} ready to become ${conv.length===1?'a deal':'deals'} now
        (${conv.map(r=>r.company).join(' and ')}), and ${owed.filter(r=>r.type!=='Existing account').length} new relationships have a promised
        follow-up with no logged outcome. Touches with prospects and teaming partners ran ${q1} in Q1 but only ${recent} since ${MN[recentFrom]} 1, and
        ${cold.length} of ${prosp.length} new relationships have gone 90+ days without a touch.
-       <strong>Converting the two ready relationships into deal records and closing out the owed follow-ups is the cheapest pipeline
+       <strong>Converting the ${conv.length===1?'ready relationship into a deal record':'ready relationships into deal records'} and closing out the owed follow-ups is the cheapest pipeline
        growth available.</strong>
      </div>`;
+})();
+
+(function buildProspecting(){
+  const P = (DATA.prospects||[]).slice().sort((a,b)=>b.amount-a.amount);
+  const tot = P.reduce((s,d)=>s+d.amount,0) || 1;
+  const pct = v => Math.round(v/tot*100);
+  const tile = (cls,lbl,val,sub) => `<div class="idiq-tile ${cls}"><div class="idiq-tile-lbl">${lbl}</div><div class="idiq-tile-val">${val}</div><div class="idiq-tile-sub">${sub}</div></div>`;
+  const grp = key => { const m={}; P.forEach(d=>{ const k=d[key]||'—'; (m[k]=m[k]||{n:0,v:0}); m[k].n++; m[k].v+=d.amount; });
+                       return Object.entries(m).sort((a,b)=>b[1].v-a[1].v); };
+  const partners = grp('partner'), top = P[0];
+  const gaps = d => { const g=[]; if(!d.close) g.push('close date'); if(!d.strategy) g.push('Choice role');
+                      if(!d.task) g.push('next step'); else if(d.taskDue){ const p=d.taskDue.split('/'); const due=new Date(+p[2],+p[0]-1,+p[1]);
+                      const asOf=(()=>{const q=DATA.prospectAsOf.split('/');return new Date(+q[2],+q[0]-1,+q[1]);})();
+                      const od=Math.round((asOf-due)/864e5); if(od>0) g.push('next step '+od+'d overdue'); } return g; };
+  const ready = P.filter(d=>gaps(d).length===0);
+  const noClose = P.filter(d=>!d.close).length, noRole=P.filter(d=>!d.strategy).length, noTask=P.filter(d=>!d.task).length;
+  const sharePipe = (tot/DATA.kpi.totalPipeline*100).toFixed(0);
+  document.getElementById('prHdrNote').textContent = 'AS OF ' + DATA.prospectAsOf + ' · ' + P.length + ' PROSPECTS · NOT IN PIPELINE OR FORECAST';
+  document.getElementById('prTiles').innerHTML =
+    tile('neutral','Prospects', P.length, partners.map(([k,o])=>o.n+' via '+k).join(' · ')) +
+    tile('', 'Est. Opportunity Value', fmtK(tot), sharePipe + '% of the size of the $' + (DATA.kpi.totalPipeline/1e6).toFixed(1) + 'M sales pipeline · not weighted in') +
+    tile('warnt','Largest Prospect', pct(top.amount)+'%', fmtK(top.amount) + ' · ' + top.name) +
+    tile('muted','Partner Concentration', pct(partners[0][1].v)+'%', 'of prospect value sourced through ' + partners[0][0]) +
+    tile(ready.length?'':'warnt','Ready to Qualify', ready.length + ' of ' + P.length,
+         noClose + ' lack a close date · ' + noRole + ' a Choice role · ' + noTask + ' a next step');
+  const bars = (id,rows) => { const mx=Math.max(...rows.map(r=>r[1].v));
+    document.getElementById(id).innerHTML = rows.map(([k,o])=>`<div class="pr-lbl" title="${k}">${k} <span style="color:var(--lgray);font-weight:400">(${o.n})</span></div>
+      <div class="pr-trk"><div class="pr-fill" style="width:${Math.max(2,o.v/mx*100)}%"></div></div><div class="pr-val">${fmtK(o.v)}</div>`).join(''); };
+  bars('prRegion', grp('region')); bars('prFocus', grp('focus'));
+  const tb=document.getElementById('prTbody');
+  P.forEach(d=>{ const g=gaps(d); const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:700">${d.name}${d.task?'<div style="font-size:9.5px;color:var(--lgray);font-weight:400">Next: '+d.task+(d.taskDue?' (due '+d.taskDue+')':'')+'</div>':''}</td>
+      <td>${d.partner}</td><td>${d.region}</td><td>${d.focus}</td>
+      <td class="text-right">${fmt$(d.amount)}</td><td class="text-right">${pct(d.amount)}%</td><td class="text-right">${d.dis}</td>
+      <td>${g.length?'<span class="pr-gap">'+g.join(' · ')+'</span>':'<span style="color:#2E7D32;font-weight:800">ready to qualify</span>'}</td>`;
+    tb.appendChild(tr); });
+  const ft=document.createElement('tr'); ft.className='tfoot-row';
+  ft.innerHTML=`<td colspan="4">TOTAL &mdash; ${P.length} PROSPECTS</td><td class="text-right">${fmt$(tot)}</td><td class="text-right">100%</td><td colspan="2"></td>`;
+  tb.appendChild(ft);
+  const fr=grp('region')[0];
+  document.getElementById('prCallout').innerHTML =
+   `<div style="background:#F1F5FB;border:1px solid #C9D6EC;border-left:4px solid #2E5496;border-radius:6px;padding:12px 14px;font-size:11px;line-height:1.55;color:var(--charcoal)">
+     <strong style="color:#1F3D73">${fmtK(tot)} of prospect value is ${pct(top.amount)}% one opportunity and ${pct(partners[0][1].v)}% one partner.</strong>
+     ${top.name} alone is ${fmtK(top.amount)}; ${fr[0]} accounts for ${fmtK(fr[1].v)} (${pct(fr[1].v)}%) across ${fr[1].n} prospects, and
+     ${partners[0][1].n} of ${P.length} came through ${partners[0][0]}. ${ready.length} of ${P.length} are ready to move to Qualified &mdash;
+     ${noClose} have no expected close date, ${noRole} have no defined Choice role and ${noTask} have no next step.
+     <strong>The fastest way to turn this into pipeline is a qualification session with ${partners[0][0]}: confirm the buyer, the funding
+     source and timing, and Choice&rsquo;s role on the largest prospects, then move the ones that hold up to Qualified.</strong>
+   </div>`;
 })();
 
 const prodTbody=document.getElementById('prodTbody');
