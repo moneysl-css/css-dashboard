@@ -1132,7 +1132,7 @@ tbody tr:hover td { background: #FEF0E6; }
   </div>
   <div class="chart-card" style="margin-bottom:14px;padding:20px 24px;">
     <div id="assignCalendar"></div>
-    <div style="font-size:10px;color:var(--lgray);margin-top:8px;line-height:1.5">Source: ClaimList &mdash; new claim records by Claim Created Date. Repeat service requests on existing claims are not counted. Nov 20&ndash;30 from AllClaimsList (first assignment per applicant) because ClaimList was not re-exported after 11/19.</div>
+    <div style="font-size:10px;color:var(--lgray);margin-top:8px;line-height:1.5">Source: ClaimList &mdash; new claim records by Claim Created Date. Repeat service requests on existing claims are not counted.</div>
   </div>
 
   <!-- ── DAILY REVENUE PACE ────────────── -->
@@ -1267,44 +1267,43 @@ tbody tr:hover td { background: #FEF0E6; }
 <script>
 
 const DATA = {
-  // 12/3: pinned to month-end — this refresh is the end-of-November report (data through 11/30). Restore the live
-  // new Date() expression on the December roll.
-  asOf: "November 30, 2026",
-  currentMonth: "November",
+  // 12/17: pinned to the data date (all exports cut 12/17; AllClaimsList invoices run through 12/17).
+  asOf: "December 17, 2026",
+  currentMonth: "December",
   claimsStatus: [
     {status:'Open', count:0, value:0.00, color:'#B62126'},
     {status:'Unassigned', count:2, value:0.00, color:'#C94020'},
-    {status:'Assigned', count:26, value:22125.00, color:'#F26721'},
+    {status:'Assigned', count:34, value:30075.00, color:'#F26721'},
     {status:'Accepted', count:1, value:800.00, color:'#D4A020'},
     {status:'Contacted', count:1, value:800.00, color:'#BAAB1A'},
     {status:'Job Started', count:0, value:0.00, color:'#5DADE2'},
     {status:'Estimate Hold', count:1, value:1000.00, color:'#939598'},
     {status:'Inspected', count:0, value:0.00, color:'#638AC6'},
-    {status:'Returned', count:1, value:0.00, color:'#7B5EA7'},
+    {status:'Returned', count:2, value:1000.00, color:'#7B5EA7'},
     {status:'Reviewed', count:0, value:0.00, color:'#4A90D9'},
-    {status:'Approved', count:186, value:76400.00, color:'#2E5496'},
+    {status:'Approved', count:257, value:115050.00, color:'#2E5496'},
   ],
   clientRevenue: [
-    {client:"Mora Housing Management, Inc.", claims:495, rev:313550.00},
+    {client:"Mora Housing Management, Inc.", claims:536, rev:336950.00},
     {client:"GrantWorks", claims:155, rev:135200.00},
-    {client:"Ducky Recovery", claims:172, rev:71425.00},
-    {client:"Timberline Construction Group, LLC", claims:213, rev:62800.00},
-    {client:"RM Quality Construction, LLC", claims:90, rev:50650.00},
+    {client:"Ducky Recovery", claims:195, rev:80125.00},
+    {client:"Timberline Construction Group, LLC", claims:225, rev:66400.00},
+    {client:"RM Quality Construction, LLC", claims:95, rev:53600.00},
     {client:"Byrdson Services, LLC", claims:18, rev:11900.00},
     {client:"Royal Engineers & Consultants", claims:11, rev:6000.00},
     {client:"DSW", claims:16, rev:4000.00},
     {client:"A Bartlett Roofing & Construction", claims:2, rev:975.00},
   ],
   kpi: {
-    totalPipeline:    16270915.17,
-    weightedForecast: 8722887,
-    openDeals:        11,
-    claimsMTD:        98,
-    forecastMTD:      185681,
-    wonTotal:         3038400,
+    totalPipeline:    16794915.17,
+    weightedForecast: 8853887,
+    openDeals:        12,
+    claimsMTD:        81,
+    forecastMTD:      152884,
+    wonTotal:         2564400,
     wonDealsCount:    18,
-    revenueMTD:       45975.00,
-    revenueYTD:       881591.29,
+    revenueMTD:       38650.00,
+    revenueYTD:       920241.29,
     iemTERevenue:     0,
     iemTERevenueYTD:  225091.29,
     teGrossYTD:       225091.29,
@@ -1417,12 +1416,22 @@ const DATA = {
     // Re-run 2026-11-30 (end-of-November report, CRM exports cut 12/3): NO model change. Same 11 open deals, amounts,
     // probabilities and close dates as 11/19; no new wins or losses. PRDOH (11/30) is at its close date and OST (10/30) is past due,
     // both already flooring into Nov-Dec. Arrays carried unchanged; 50% haircut unchanged.
-    forecast: [0,0,41955,49587,91577,189749.74,235377.2,277974.03,178562.06,196812.67,185680.68,172634.02],
-    core:     [0,0,41955,49587,91577,189749.74,235377.2,277974.03,178562.06,196812.67,185680.68,172634.02],
-    preHaircut:     [0,0,41955,49587,91577,189749.74,235377.2,277974.03,357124.13,393625.34,371361.35,345268.04],
-    preHaircutCore: [0,0,41955,49587,91577,189749.74,235377.2,277974.03,357124.13,393625.34,371361.35,345268.04],
+    // Re-run 2026-12-17 (December roll): floor month = December; November frozen at its published 371,361.35 pre-haircut.
+    // Two won-layer changes, reconciled to the cent: (1) WA - Spokane County Oregon and Gray Road RFQ (DSW Homes, $524K, Won 7/16)
+    // moved Won -> Qualified 12/7 — the County cancelled the procurement (reimbursement program too different from the original
+    // scope) and will re-bid around mid-March; Choice plans to re-team with DSW. It leaves the 2026 won layer (-43,666.67 in Dec;
+    // Jul-Nov are frozen and keep it) and is now an open Qualified deal ($524K @ 25%, close 3/29/2027 -> outside layer 3).
+    // (2) FL - Elevate Florida Elevation Inspections (Royal Engineering, $50K, self-generated, Strategy Type blank -> defaulted to
+    // Sell To Winner like the prior Royal Elevate FL deals) Won 12/14: +4,166.67 in Dec. Won set 3,038,400 -> 2,564,400 (213,700/mo).
+    // Layer 3 unchanged (OST past-due floor 15,625 + PRDOH past-due floor 31,250). AR - CDBG-DR Allocation (GrantWorks) re-scoped to
+    // down-payment assistance: $262K -> $240K, actual close 2/1/2027 -> 4/1/2027 (still outside 2026). Pre-haircut Dec
+    // 345,268.04 -> 305,768.04; 50% haircut re-applied.
+    forecast: [0,0,41955,49587,91577,189749.74,235377.2,277974.03,178562.06,196812.67,185680.68,152884.02],
+    core:     [0,0,41955,49587,91577,189749.74,235377.2,277974.03,178562.06,196812.67,185680.68,152884.02],
+    preHaircut:     [0,0,41955,49587,91577,189749.74,235377.2,277974.03,357124.13,393625.34,371361.35,305768.04],
+    preHaircutCore: [0,0,41955,49587,91577,189749.74,235377.2,277974.03,357124.13,393625.34,371361.35,305768.04],
     haircut: { pct: 50, fromIdx: 8, note: "Sep\u2013Dec cut 50% for stalled pipeline and below-plan claim volume" },
-    actual:   [58950,57150,49125,67200,113297.28,98428.64,113020.37,116285,89135,73025.0,45975.0,0],
+    actual:   [58950,57150,49125,67200,113297.28,98428.64,113020.37,116285,89135,73025.0,45975.0,38650.0],
     wip:      [0,0,0,0,0,0,0,0,0,0,0,0],
     // Gross T&E by month (RBI sheet) — lets the realization card split production from T&E
     te:       [0,0,0,0,22497.28,42853.64,53020.37,57960,48760,0,0,0],
@@ -1437,8 +1446,8 @@ const DATA = {
   pipeline: {
     // Prospecting is NOT a sales-pipeline stage (Shane, 11/19) — Stage=Prospecting deals live in DATA.prospects / #prospecting.
     labels:  ["Qualified","Negotiation","Presentation"],
-    total:   [0,502525,15768390.17],
-    weighted:[0,376894,8345993],
+    total:   [524000,502525,15768390.17],
+    weighted:[131000,376894,8345993],
   },
   wonDeals: [
     {"name": "BCA and Engineering Technical Assistance — Ernst & Young", "strategy": "Sell To Winner", "value": 200000, "date": "1/26/2026"},
@@ -1448,17 +1457,17 @@ const DATA = {
     {"name": "NC - RenewNC GC support — Byrdson", "strategy": "General Contractor Sub", "value": 150000, "date": "4/9/2026"},
     {"name": "FL - Pasco County CDBG-DR Allocation — A. Bartlett Roofing & Construction Services, LLC", "strategy": "General Contractor Sub", "value": 100000, "date": "4/23/2026"},
     {"name": "FL - Elevate Florida Elevation Inspections — Royal Engineering", "strategy": "Sell To Winner", "value": 120000, "date": "5/11/2026"},
-    {"name": "NC - CDBG-DR Site Walks — Ducky Recovery", "strategy": "General Contractor Sub", "value": 125000, "date": "5/15/2026"},
     {"name": "NC - CDBG-DR Construction Management Inspections — Timberline Construction Group", "strategy": "General Contractor Sub", "value": 125000, "date": "5/15/2026"},
+    {"name": "NC - CDBG-DR Site Walks — Ducky Recovery", "strategy": "General Contractor Sub", "value": 125000, "date": "5/15/2026"},
     {"name": "NM - Hermits Peak/Calf Canyon Fires — IEM", "strategy": "RFP Sub", "value": 258400, "date": "5/21/2026"},
     {"name": "FL - CDBG-DR Recon Services — Byrdson", "strategy": "General Contractor Sub", "value": 100000, "date": "7/2/2026"},
-    {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road RFQ #26-8099 — DSW Homes", "strategy": "RFP Sub", "value": 524000, "date": "7/16/2026"},
-    {"name": "GA - Construction Management Inspection Services — RM Quality Construction", "strategy": "General Contractor Sub", "value": 56000, "date": "9/22/2026"},
     {"name": "CA - Construction Management Inspections — Timberline Construction Group", "strategy": "General Contractor Sub", "value": 125000, "date": "9/22/2026"},
-    {"name": "SC - Timberline South Carolina Construction Management — Timberline Construction Group", "strategy": "Sell To Winner", "value": 70000, "date": "10/1/2026"},
+    {"name": "GA - Construction Management Inspection Services — RM Quality Construction", "strategy": "General Contractor Sub", "value": 56000, "date": "9/22/2026"},
     {"name": "GA - CDBG-DR Allocation — Timberline Construction Group", "strategy": "General Contractor Sub", "value": 70000, "date": "10/1/2026"},
+    {"name": "SC - Timberline South Carolina Construction Management — Timberline Construction Group", "strategy": "Sell To Winner", "value": 70000, "date": "10/1/2026"},
     {"name": "FL - Hillsboro County CDBG-DR — Ducky Recovery", "strategy": "General Contractor Sub", "value": 300000, "date": "10/5/2026"},
-    {"name": "FL - Sarasota (SRQ) Scope Write Up, Change Orders and Construction Inspections — Casa Mia Services / Mega Builders", "strategy": "General Contractor Sub", "value": 240000, "date": "11/10/2026"}
+    {"name": "FL - Sarasota (SRQ) Scope Write Up, Change Orders and Construction Inspections — Casa Mia Services / Mega Builders", "strategy": "General Contractor Sub", "value": 240000, "date": "11/10/2026"},
+    {"name": "FL - Elevate Florida Elevation Inspections — Royal Engineering", "strategy": "Sell To Winner", "value": 50000, "date": "12/14/2026"}
   ],
   lostDeals: [
     {"name": "FL - City of Miami Beach HQS-NSPIRE RFP 01-2026", "company": "Housing Authority of the City of Miami Beach (HACMB)", "strategy": "RFP Prime", "amount": 563475.0, "date": "5/21/2026", "reason": "Price", "notes": "See attached scoring sheet. Winning bidder was Gilson Software Solutions - PHA, LLC ."},
@@ -1478,7 +1487,8 @@ const DATA = {
     {"idiq": true, "name": "LA - OCD Program Management and Construction Management Services", "company": "Dynamic", "strategy": "RFP Sub", "amount": 400000.0, "weighted": 100000, "stage": "Presentation", "prob": 25, "close": "8/1/2027", "owner": "Shane Lucas"},
     {"idiq": true, "name": "LA - OCD Program Management and Construction Management Services", "company": "GrantWorks", "strategy": "RFP Sub", "amount": 400000.0, "weighted": 100000, "stage": "Presentation", "prob": 25, "close": "8/1/2027", "owner": "Shane Lucas"},
     {"name": "GA - Dept of Community Affairs ARRP", "company": "Timberline Construction Group", "strategy": "RFP Sub", "amount": 300000.0, "weighted": 75000, "stage": "Presentation", "prob": 25, "close": "2/1/2027", "owner": "Shane Lucas"},
-    {"name": "FL - RFP-DEM-26-27-009_46-0566308 Logistics Services for Emergency Sheltering and Housing Program", "company": "Timberline Construction Group", "strategy": "RFP Sub", "amount": 250000.0, "weighted": 125000, "stage": "Presentation", "prob": 50, "close": "2/1/2027", "owner": "Shane Lucas"}
+    {"name": "FL - RFP-DEM-26-27-009_46-0566308 Logistics Services for Emergency Sheltering and Housing Program", "company": "Timberline Construction Group", "strategy": "RFP Sub", "amount": 250000.0, "weighted": 125000, "stage": "Presentation", "prob": 50, "close": "2/1/2027", "owner": "Shane Lucas"},
+    {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road RFQ #26-8099", "company": "DSW Homes", "strategy": "RFP Sub", "amount": 524000.0, "weighted": 131000, "stage": "Qualified", "prob": 25, "close": "3/29/2027", "owner": "Shane Lucas"}
   ],
 
   // ── DEAL MOMENTUM / STALLED PIPELINE ────────────────────────────────────
@@ -1493,13 +1503,13 @@ const DATA = {
   //   + task 25 (over/90, capped; a flat 20 if NO next task exists)
   //   + 15 if the deal closes within 30 days and is not yet in Negotiation.
   // Bands: >=60 Stalled, 45-59 Watch, <45 Moving. Re-derive every refresh; never carry forward.
-  stalledAsOf: "11/30/2026",
+  stalledAsOf: "12/17/2026",
   crmHealth: {
-    totalActivities: 263,
-    lastAnyActivity: "11/19/2026",
-    lastDealLinkedActivity: "11/19/2026",
-    lastStageChange: "11/19/2026",
-    refreshesNoMovement: 1,
+    totalActivities: 269,
+    lastAnyActivity: "12/14/2026",
+    lastDealLinkedActivity: "12/14/2026",
+    lastStageChange: "12/14/2026",
+    refreshesNoMovement: 0,
     // Company-level activity with no deal record behind it (re-checked 10/8 — no new non-deal activity since 10/1).
     unpipelined: "Allco Construction (contract started 9/3) still has BD activity but no deal record. The ROAR / Resilience relationship " +
                  "is now tracked as 13 prospecting deals \u2014 see the Prospecting Pipeline and BD Activity tabs.",
@@ -1557,18 +1567,25 @@ const DATA = {
   // OST 40->48 into Watch (meeting task now 19 days overdue, close 31 days past); PRDOH 53->58 (close date 11/30 reached, no update);
   // LA-OCD trio 49-50->54-55; DHSEM 46->52. Days In Stage taken from the 12/3 export less 3 days. DSW PM Support has never had an
   // activity logged — dsa aged from its 11/19 creation (11). TN HRRP RFP due 12/3 (task not yet past due at 11/30).
+  // 12/17: stage changes 12/7 (Spokane RFQ Won->Qualified, procurement cancelled/re-bid) and 12/14 (Royal Elevate FL Won) ->
+  // refreshesNoMovement 1->0. Spokane RFQ re-enters the open list as Qualified (dsa 10, Moving). Still NO status update on the
+  // other ten open deals since 11/3 (dsa 27->44): LA-OCD trio 54-55->62 and DHSEM 52->60 cross into Stalled from aging alone;
+  // PRDOH 58->66 (close 11/30 now 17 days past, no update); OST 48->59 (11/11 meeting task 36 days overdue, close 48 days past);
+  // GA ARRP 76->81. TN HRRP: RFP was due 12/3 and the "RFP Due Date" task is still open with no logged submission (14 days
+  // overdue) and the 1/6/2027 close now earns the <=30-day bonus (5->32). Akytech's 12/7 HUD follow-up is 10 days overdue (33->44).
   stalled: [
-    {"name": "GA - Dept of Community Affairs ARRP", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 300000.0, "wtd": 75000, "prob": 25, "close": "2/1/2027", "dtc": 63, "dis": 353, "dsa": 130, "acts": 1, "task": "Meet with Jeff for updates", "taskDue": "10/2/2026", "over": 59, "idiq": false, "score": 76},
-    {"name": "PR - PRDOH Cost Estimating Services — CDBG-DR / CDBG-MIT", "company": "BR +", "strategy": "RFP Sub", "stage": "Presentation", "amount": 750000.0, "wtd": 375000, "prob": 50, "close": "11/30/2026", "dtc": 0, "dis": 137, "dsa": 27, "acts": 6, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 58},
-    {"name": "LA - OCD Program Management and Construction Management Services", "company": "Dynamic", "strategy": "RFP Sub", "stage": "Presentation", "amount": 400000.0, "wtd": 100000, "prob": 25, "close": "8/1/2027", "dtc": 244, "dis": 264, "dsa": 27, "acts": 3, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 55},
-    {"name": "LA - OCD Program Management and Construction Management Services", "company": "Ducky Recovery", "strategy": "RFP Sub", "stage": "Presentation", "amount": 1395917.0, "wtd": 697958, "prob": 50, "close": "8/1/2027", "dtc": 244, "dis": 269, "dsa": 27, "acts": 9, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 55},
-    {"name": "LA - OCD Program Management and Construction Management Services", "company": "GrantWorks", "strategy": "RFP Sub", "stage": "Presentation", "amount": 400000.0, "wtd": 100000, "prob": 25, "close": "8/1/2027", "dtc": 244, "dis": 256, "dsa": 27, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 54},
-    {"name": "NM - RFP-26-795-0000-00020 CDBG-DR Damage Assessments", "company": "Department of Homeland Security and Emergency Management (DHSEM)", "strategy": "RFP Prime", "stage": "Presentation", "amount": 1101500.0, "wtd": 330450, "prob": 30, "close": "2/1/2027", "dtc": 63, "dis": 229, "dsa": 27, "acts": 5, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 52},
-    {"name": "NC - Staff Augmentation CDBG-DR Expert Administrative Support", "company": "OST Global", "strategy": "RFP Sub", "stage": "Negotiation", "amount": 250000.0, "wtd": 187500, "prob": 75, "close": "10/30/2026", "dtc": -31, "dis": 329, "dsa": 45, "acts": 34, "task": "Semi-monthly meeting with OST", "taskDue": "11/11/2026", "over": 19, "idiq": true, "score": 48},
-    {"name": "FL - RFP-DEM-26-27-009_46-0566308 Logistics Services for Emergency Sheltering and Housing Program", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 250000.0, "wtd": 125000, "prob": 50, "close": "2/1/2027", "dtc": 63, "dis": 45, "dsa": 27, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 35},
-    {"name": "FED - HUD ARC NSPIRE Backlog Inspection", "company": "Akytech Consulting", "strategy": "RFP Sub", "stage": "Presentation", "amount": 9570973.17, "wtd": 5742584, "prob": 60, "close": "1/29/2027", "dtc": 60, "dis": 238, "dsa": 27, "acts": 10, "task": "Follow up with HUD on whether solicitation will be issued", "taskDue": "12/7/2026", "over": 0, "idiq": false, "score": 33},
-    {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road Program Management Support", "company": "DSW Homes", "strategy": "RFP Sub", "stage": "Negotiation", "amount": 252525.0, "wtd": 189394, "prob": 75, "close": null, "dtc": null, "dis": 11, "dsa": 11, "acts": 0, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 25},
-    {"name": "TN - RFP # 33004-17326 CDBG-DR HRRP Administration Services", "company": "State of Tennessee Department of Economic and Community Development", "strategy": "RFP Sub", "stage": "Presentation", "amount": 1600000.0, "wtd": 800000, "prob": 50, "close": "1/6/2027", "dtc": 37, "dis": 11, "dsa": 11, "acts": 4, "task": "RFP Due Date", "taskDue": "12/3/2026", "over": 0, "idiq": false, "score": 5}
+    {"name": "GA - Dept of Community Affairs ARRP", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 300000.0, "wtd": 75000, "prob": 25, "close": "2/1/2027", "dtc": 46, "dis": 370, "dsa": 147, "acts": 1, "task": "Meet with Jeff for updates", "taskDue": "10/2/2026", "over": 76, "idiq": false, "score": 81},
+    {"name": "PR - PRDOH Cost Estimating Services — CDBG-DR / CDBG-MIT", "company": "BR +", "strategy": "RFP Sub", "stage": "Presentation", "amount": 750000.0, "wtd": 375000, "prob": 50, "close": "11/30/2026", "dtc": -17, "dis": 154, "dsa": 44, "acts": 6, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 66},
+    {"name": "LA - OCD Program Management and Construction Management Services", "company": "Dynamic", "strategy": "RFP Sub", "stage": "Presentation", "amount": 400000.0, "wtd": 100000, "prob": 25, "close": "8/1/2027", "dtc": 227, "dis": 281, "dsa": 44, "acts": 3, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 62},
+    {"name": "LA - OCD Program Management and Construction Management Services", "company": "Ducky Recovery", "strategy": "RFP Sub", "stage": "Presentation", "amount": 1395917.0, "wtd": 697959, "prob": 50, "close": "8/1/2027", "dtc": 227, "dis": 286, "dsa": 44, "acts": 9, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 62},
+    {"name": "LA - OCD Program Management and Construction Management Services", "company": "GrantWorks", "strategy": "RFP Sub", "stage": "Presentation", "amount": 400000.0, "wtd": 100000, "prob": 25, "close": "8/1/2027", "dtc": 227, "dis": 273, "dsa": 44, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": true, "score": 62},
+    {"name": "NM - RFP-26-795-0000-00020 CDBG-DR Damage Assessments", "company": "Department of Homeland Security and Emergency Management (DHSEM)", "strategy": "RFP Prime", "stage": "Presentation", "amount": 1101500.0, "wtd": 330450, "prob": 30, "close": "2/1/2027", "dtc": 46, "dis": 246, "dsa": 44, "acts": 5, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 60},
+    {"name": "NC - Staff Augmentation CDBG-DR Expert Administrative Support", "company": "OST Global", "strategy": "RFP Sub", "stage": "Negotiation", "amount": 250000.0, "wtd": 187500, "prob": 75, "close": "10/30/2026", "dtc": -48, "dis": 345, "dsa": 62, "acts": 34, "task": "Semi-monthly meeting with OST", "taskDue": "11/11/2026", "over": 36, "idiq": true, "score": 59},
+    {"name": "FED - HUD ARC NSPIRE Backlog Inspection", "company": "Akytech Consulting", "strategy": "RFP Sub", "stage": "Presentation", "amount": 9570973.17, "wtd": 5742584, "prob": 60, "close": "1/29/2027", "dtc": 43, "dis": 255, "dsa": 44, "acts": 10, "task": "Follow up with HUD on whether solicitation will be issued", "taskDue": "12/7/2026", "over": 10, "idiq": false, "score": 44},
+    {"name": "FL - RFP-DEM-26-27-009_46-0566308 Logistics Services for Emergency Sheltering and Housing Program", "company": "Timberline Construction Group", "strategy": "RFP Sub", "stage": "Presentation", "amount": 250000.0, "wtd": 125000, "prob": 50, "close": "2/1/2027", "dtc": 46, "dis": 61, "dsa": 44, "acts": 4, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 43},
+    {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road Program Management Support", "company": "DSW Homes", "strategy": "RFP Sub", "stage": "Negotiation", "amount": 252525.0, "wtd": 189394, "prob": 75, "close": null, "dtc": null, "dis": 27, "dsa": 28, "acts": 0, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 33},
+    {"name": "TN - RFP # 33004-17326 CDBG-DR HRRP Administration Services", "company": "State of Tennessee Department of Economic and Community Development", "strategy": "RFP Sub", "stage": "Presentation", "amount": 1600000.0, "wtd": 800000, "prob": 50, "close": "1/6/2027", "dtc": 20, "dis": 28, "dsa": 28, "acts": 4, "task": "RFP Due Date", "taskDue": "12/3/2026", "over": 14, "idiq": false, "score": 32},
+    {"name": "WA - CDBG-DR Spokane County Oregon and Gray Road RFQ #26-8099", "company": "DSW Homes", "strategy": "RFP Sub", "stage": "Qualified", "amount": 524000.0, "wtd": 131000, "prob": 25, "close": "3/29/2027", "dtc": 102, "dis": 10, "dsa": 10, "acts": 13, "task": null, "taskDue": null, "over": null, "idiq": false, "score": 25}
   ],
 
   // ── PROSPECTING PIPELINE (added 11/19, Shane's direction) ──────────────────────
@@ -1578,22 +1595,22 @@ const DATA = {
   // 11/19: 13 ROAR (Richard Seline) FORTIFIED/resilient-roof opportunities entered 11/19, all 5%, no close date, no next task,
   // no Strategy Type; plus NC - Renew NC GC support (Shepherd Response), which had been missing from the export since 10/1 and is
   // back as Prospecting (its 7/1 "Schedule call with Kyle" task is still open). Tiles, bars and table derive client-side.
-  prospectAsOf: "11/30/2026",
+  prospectAsOf: "12/17/2026",
   prospects: [
-    {"name": "Texas Roof Fortification Program - Delivery Services", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 3156000.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "City of Houston CDBG-DR 2024 Housing - Resilient Roof", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 473400.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "GLO 2024 Disasters HAP - FORTIFIED Spec & Inspection Sub", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Inspection / evaluator", "amount": 473400.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "Louisiana Fortify Homes - Gap Capital & Evaluator Capacity", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "LA", "focus": "Inspection / evaluator", "amount": 236700.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "Harris County CDBG-DR 2024 Housing - Resilient Roof", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 236700.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "North Carolina Wind Program - Bridge Capital", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "NC", "focus": "Capital / financing", "amount": 157800.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "TWIA / Coastal Carriers - Verification Data", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Data / verification", "amount": 125000.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "Strengthen Alabama Homes - Evaluator/QA Capacity", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "AL", "focus": "Inspection / evaluator", "amount": 94680.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "Arkansas Fortified Program Launch", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "AR", "focus": "Program delivery", "amount": 78900.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "Mississippi Fortified Program Expansion", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "MS", "focus": "Program delivery", "amount": 78900.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "FHLB Dallas FORTIFIED Fund - Intermediary & Evaluator", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "Multi-state", "focus": "Inspection / evaluator", "amount": 63120.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "TDEM HMGP - Residential Wind Retrofit Subapplications", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Grant development", "amount": 63120.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "San Patricio County FORTIFIED Roof Pilot", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 31560.0, "prob": 5, "dis": 11, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
-    {"name": "NC - Renew NC GC support", "company": "Shepherd Response", "partner": "Shepherd Response", "region": "NC", "focus": "Inspection / evaluator", "amount": 150000.0, "prob": 5, "dis": 60, "close": "1/31/2027", "task": "Schedule call with Kyle.  He requested a meeting", "taskDue": "7/1/2026", "strategy": "Sell To Winner", "acts": 2}
+    {"name": "Texas Roof Fortification Program - Delivery Services", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 3156000.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "City of Houston CDBG-DR 2024 Housing - Resilient Roof", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 473400.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "GLO 2024 Disasters HAP - FORTIFIED Spec & Inspection Sub", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Inspection / evaluator", "amount": 473400.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Louisiana Fortify Homes - Gap Capital & Evaluator Capacity", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "LA", "focus": "Inspection / evaluator", "amount": 236700.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Harris County CDBG-DR 2024 Housing - Resilient Roof", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 236700.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "North Carolina Wind Program - Bridge Capital", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "NC", "focus": "Capital / financing", "amount": 157800.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "TWIA / Coastal Carriers - Verification Data", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Data / verification", "amount": 125000.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Strengthen Alabama Homes - Evaluator/QA Capacity", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "AL", "focus": "Inspection / evaluator", "amount": 94680.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Arkansas Fortified Program Launch", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "AR", "focus": "Program delivery", "amount": 78900.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "Mississippi Fortified Program Expansion", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "MS", "focus": "Program delivery", "amount": 78900.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "FHLB Dallas FORTIFIED Fund - Intermediary & Evaluator", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "Multi-state", "focus": "Inspection / evaluator", "amount": 63120.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "TDEM HMGP - Residential Wind Retrofit Subapplications", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Grant development", "amount": 63120.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "San Patricio County FORTIFIED Roof Pilot", "company": "Resilience Opportunity Advisors and Resources (ROAR)", "partner": "ROAR", "region": "TX", "focus": "Program delivery", "amount": 31560.0, "prob": 5, "dis": 27, "close": null, "task": null, "taskDue": null, "strategy": null, "acts": 0},
+    {"name": "NC - Renew NC GC support", "company": "Shepherd Response", "partner": "Shepherd Response", "region": "NC", "focus": "Inspection / evaluator", "amount": 150000.0, "prob": 5, "dis": 77, "close": "1/31/2027", "task": "Schedule call with Kyle.  He requested a meeting", "taskDue": "7/1/2026", "strategy": "Sell To Winner", "acts": 2}
   ],
 
   // ── PRE-PIPELINE BD ACTIVITY ─────────────────────────────────────────────
@@ -1603,8 +1620,9 @@ const DATA = {
   // status: convert | owed (a promised follow-up has no logged outcome) | nurture | outreach (single cold
   // touch) | nofit. type/status/next are hand-set from the notes — re-read new activities every refresh.
   // Dates, counts and "days since" derive client-side from acts[].
+  // 12/17: no new non-deal activity since 11/19 (SLSCO call) — four weeks with no pre-pipeline BD touch. Classifications unchanged.
   // 11/30: no new non-deal activity since 11/19 (SLSCO call). Classifications unchanged.
-  bdAsOf: "11/30/2026",
+  bdAsOf: "12/17/2026",
   bdActivity: [{"company": "AB & H", "type": "Prospect", "status": "outreach", "next": "Single outreach touch (1/26) — no follow-up logged", "contacts": [], "acts": [{"d": "1/26/2026", "c": "CalendarTask", "n": "Task done: \"Initial Outreach to Offer Construction Mgt Services\" with description \"Jason is speaking with Kenny, the company VP.\"."}]},
     {"company": "AEINC", "type": "Prospect", "status": "outreach", "next": "Single outreach touch (1/26) — capabilities email + discovery request", "contacts": [], "acts": [{"d": "1/26/2026", "c": "CalendarTask", "n": "Task done: \"Initial Outreach to Offer Construction Mgt Services\" with description \"Send email with capabilities statement and follow up with a phone call requesting a discovery session.\"."}]},
     {"company": "Allco Construction, Inc.", "type": "Prospect", "status": "convert", "next": "Create the deal record — a contract was started 9/3; get scope and value from Jason", "contacts": [], "acts": [{"d": "1/26/2026", "c": "CalendarTask", "n": "Task done: \"Initial Outreach to Offer Construction Mgt Services\"."}, {"d": "9/3/2026", "c": "Deal Status Update", "n": "Started a new contract with this company. Jason will send details."}]},
@@ -1637,12 +1655,16 @@ const DATA = {
     {"company": "Witt O’Brien’s — Emergency & Government Solutions", "type": "Prospect", "status": "owed", "next": "New 10/29: meeting with Derrick tentatively next week — confirm the date; Witt was shortlisted for Sarasota (sell-to-winner angle)", "contacts": ["Derrick Stensrud"], "acts": [{"d": "10/29/2026", "c": "Phone Call", "n": "Exchanged text messages with Derrick. Meeting tentatively planned for next week."}]}],
 
   production: [
-{"client": "Mora Housing Management, Inc.", "claims": 36, "revenue": 21400},
-{"client": "Ducky Recovery", "claims": 24, "revenue": 8475},
-{"client": "RM Quality Construction, LLC", "claims": 15, "revenue": 7400},
-{"client": "Timberline Construction Group, LLC", "claims": 19, "revenue": 5700},
-{"client": "Byrdson Services, LLC", "claims": 4, "revenue": 3000}
+{"client": "Mora Housing Management, Inc.", "claims": 41, "revenue": 23400},
+{"client": "Ducky Recovery", "claims": 23, "revenue": 8700},
+{"client": "Timberline Construction Group, LLC", "claims": 12, "revenue": 3600},
+{"client": "RM Quality Construction, LLC", "claims": 5, "revenue": 2950}
   ],
+  // NOTE 12/17 (December roll): ProdReport December = $38,650 / 81 claims and ties to AllClaimsList invoices to the cent
+  // (12/3 $450; 12/5 $1,900; 12/7 $5,500; 12/8 $1,350; 12/9 $450; 12/10 $10,925; 12/14 $8,700; 12/15 $2,025; 12/16 $600; 12/17 $6,750).
+  // November final unchanged at $45,975 / 98. Ducky shows 23 closed claims vs 18 invoices — count running ahead of billing again.
+  // 57 InvoiceAmount cells (mostly Mora) again arrive as dates (converted from the Excel serial); 28 carry a 00:00:00 time value = $0.
+  // Returned 1 -> 2 (new Returned record carries $1,000 from the cost table). Reviewed stays 0.
   // NOTE 11/30 (end-of-November report, refreshed 12/3): ProdReport November final = $45,975 / 98 claims and ties to
   // AllClaimsList invoices to the cent (adds 11/19 $975; 11/23 $975; 11/24 $975; 11/25 $8,550; 11/27 $300; 11/30 $5,100; and a
   // +$50 restatement on 11/12, $6,850 -> $6,900). ProdReport carries a December row at $0 / 0 and AllClaimsList has no
@@ -1690,10 +1712,9 @@ const DATA = {
   // SOURCE (from 10/16, Shane's direction): ClaimList.csv — one row per claim record, counted by Claim_Created_Date.
   // Replaces AllClaimsList AssignmentReceivedDate, which also counted repeat service requests on existing claims
   // (e.g. Mora RECON scope adjustments on claims created months earlier): Oct-to-date 65 assignments -> 50 new claims.
-  // 11/30: ClaimList.xls was NOT re-exported (still the 11/19 10:44 cut), so 11/20-11/30 are filled from AllClaimsList,
-  // counting each ApplicantNumber only on the day it first appears (new claims; repeat service requests excluded).
-  // 11/1-11/19 stay on ClaimList as published. True this up when a fresh ClaimList arrives.
-  assignmentCalendar: [0,6,2,0,1,1,0,0,9,4,4,5,4,1,1,12,0,0,2,2,0,0,1,3,5,0,1,3,0,5],
+  // 12/17: fresh ClaimList.xls (single HTML table, 303 Open/Pending rows, cut 12/17 11:32). December = 61 new claims through 12/17.
+  // True-up of the 11/30 fill-in: ClaimList now shows 78 November claims vs the 72 published (11/20-11/30 AllClaimsList proxy undercounted).
+  assignmentCalendar: [0,0,0,6,1,3,2,8,21,4,1,0,0,6,2,4,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   // Daily Revenue Pace: production revenue by invoice day (AllClaimsList InvoiceDate/InvoiceAmount,
   // reconciles to ProdReport MTD). te = current-month T&E total (spread across business days by the
   // builder). asOfDay = data current through this day of month. Refresh all three each update.
@@ -1702,7 +1723,7 @@ const DATA = {
   // NOTE 9/11: ProdReport has now cut its September row and it ties to AllClaimsList invoices to the
   // cent ($9,650). The 9/3 substitution is retired — ProdReport is once again the source of truth for
   // MTD production. No RM Quality month-boundary double-bill artifact this period.
-  revenuePace: { daily: [0,1200,1200,3975,900,2050,0,0,1625,1450,0,6900,0,0,0,5300,3600,900,975,0,0,0,975,975,8550,0,300,0,0,5100], te: 0, asOfDay: 30 },
+  revenuePace: { daily: [0,0,450,0,1900,0,5500,1350,450,10925,0,0,0,8700,2025,600,6750,0,0,0,0,0,0,0,0,0,0,0,0,0,0], te: 0, asOfDay: 17 },
 };
 
 
@@ -2788,7 +2809,7 @@ claimsOrdered.forEach(d=>{
 (function buildRevenuePace() {
   // To change reporting month: update YEAR/MONTH here (same pattern as buildAssignmentCalendar)
   // plus DATA.revenuePace {daily, te, asOfDay}.
-  const YEAR = 2026, MONTH = 11; // 1-based
+  const YEAR = 2026, MONTH = 12; // 1-based
   const MONTH_NAMES = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
   const rp = DATA.revenuePace;
   const target = DATA.forecast.forecast[MONTH - 1];
@@ -2876,7 +2897,7 @@ claimsOrdered.forEach(d=>{
   if (!wrap) return;
 
   // ── Single source of truth: set the reporting month here each period ──
-  const YEAR = 2026, MONTH = 11; // MONTH is 1-based (1=Jan … 12=Dec)
+  const YEAR = 2026, MONTH = 12; // MONTH is 1-based (1=Jan … 12=Dec)
 
   const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   // Update the card heading (e.g. "JUNE 2026") from YEAR/MONTH
